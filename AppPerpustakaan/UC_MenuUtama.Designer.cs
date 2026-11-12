@@ -1,4 +1,4 @@
-﻿namespace AppPerpustakaan
+namespace AppPerpustakaan
 {
     partial class UC_MenuUtama
     {
@@ -33,69 +33,154 @@
             tabPage2 = new TabPage();
             tabPage1 = new TabPage();
             tabControl1 = new TabControl();
+            pnlTabs = new Panel();
+            flowTabs = new FlowLayoutPanel();
+            btnTabKoleksi = new TabButton();
+            btnTabCatatan = new TabButton();
+            btnTabTarget = new TabButton();
+            btnTabGrafik = new TabButton();
+            pnlTabLine = new Panel();
             tabControl1.SuspendLayout();
+            pnlTabs.SuspendLayout();
+            flowTabs.SuspendLayout();
             SuspendLayout();
             // 
             // tabPage4
             // 
-            tabPage4.Location = new Point(4, 34);
+            tabPage4.BackColor = Color.FromArgb(251, 249, 245);
+            tabPage4.Location = new Point(4, 5);
             tabPage4.Name = "tabPage4";
-            tabPage4.Padding = new Padding(3);
-            tabPage4.Size = new Size(887, 530);
+            tabPage4.Size = new Size(868, 570);
             tabPage4.TabIndex = 3;
             tabPage4.Text = "Grafik Stastistik";
-            tabPage4.UseVisualStyleBackColor = true;
             // 
             // tabPage3
             // 
-            tabPage3.Location = new Point(4, 34);
+            tabPage3.BackColor = Color.FromArgb(251, 249, 245);
+            tabPage3.Location = new Point(4, 5);
             tabPage3.Name = "tabPage3";
-            tabPage3.Padding = new Padding(3);
-            tabPage3.Size = new Size(887, 530);
+            tabPage3.Size = new Size(868, 570);
             tabPage3.TabIndex = 2;
             tabPage3.Text = "Target Membaca";
-            tabPage3.UseVisualStyleBackColor = true;
             // 
             // tabPage2
             // 
-            tabPage2.Location = new Point(4, 34);
+            tabPage2.BackColor = Color.FromArgb(251, 249, 245);
+            tabPage2.Location = new Point(4, 5);
             tabPage2.Name = "tabPage2";
-            tabPage2.Padding = new Padding(3);
-            tabPage2.Size = new Size(887, 530);
+            tabPage2.Size = new Size(868, 570);
             tabPage2.TabIndex = 1;
             tabPage2.Text = "Catatan Membaca";
-            tabPage2.UseVisualStyleBackColor = true;
             // 
             // tabPage1
             // 
-            tabPage1.Location = new Point(4, 34);
+            tabPage1.BackColor = Color.FromArgb(251, 249, 245);
+            tabPage1.Location = new Point(4, 5);
             tabPage1.Name = "tabPage1";
-            tabPage1.Padding = new Padding(3);
-            tabPage1.Size = new Size(887, 530);
+            tabPage1.Size = new Size(868, 570);
             tabPage1.TabIndex = 0;
             tabPage1.Text = "Koleksi Buku";
-            tabPage1.UseVisualStyleBackColor = true;
             // 
             // tabControl1
             // 
+            tabControl1.Appearance = TabAppearance.FlatButtons;
             tabControl1.Controls.Add(tabPage1);
             tabControl1.Controls.Add(tabPage2);
             tabControl1.Controls.Add(tabPage3);
             tabControl1.Controls.Add(tabPage4);
-            tabControl1.Location = new Point(23, 3);
+            tabControl1.Dock = DockStyle.Fill;
+            tabControl1.ItemSize = new Size(0, 1);
+            tabControl1.Location = new Point(0, 52);
             tabControl1.Name = "tabControl1";
+            tabControl1.Padding = new Point(0, 0);
             tabControl1.SelectedIndex = 0;
-            tabControl1.Size = new Size(895, 568);
+            tabControl1.Size = new Size(960, 628);
+            tabControl1.SizeMode = TabSizeMode.Fixed;
             tabControl1.TabIndex = 0;
+            tabControl1.SelectedIndexChanged += tabControl1_SelectedIndexChanged;
+            // 
+            // btnTabKoleksi
+            // 
+            btnTabKoleksi.Location = new Point(28, 8);
+            btnTabKoleksi.Margin = new Padding(0, 0, 6, 0);
+            btnTabKoleksi.Name = "btnTabKoleksi";
+            btnTabKoleksi.Size = new Size(150, 43);
+            btnTabKoleksi.TabIndex = 0;
+            btnTabKoleksi.Text = "Koleksi Buku";
+            // 
+            // btnTabCatatan
+            // 
+            btnTabCatatan.Location = new Point(184, 8);
+            btnTabCatatan.Margin = new Padding(0, 0, 6, 0);
+            btnTabCatatan.Name = "btnTabCatatan";
+            btnTabCatatan.Size = new Size(160, 43);
+            btnTabCatatan.TabIndex = 1;
+            btnTabCatatan.Text = "Catatan Membaca";
+            // 
+            // btnTabTarget
+            // 
+            btnTabTarget.Location = new Point(350, 8);
+            btnTabTarget.Margin = new Padding(0, 0, 6, 0);
+            btnTabTarget.Name = "btnTabTarget";
+            btnTabTarget.Size = new Size(150, 43);
+            btnTabTarget.TabIndex = 2;
+            btnTabTarget.Text = "Target Membaca";
+            // 
+            // btnTabGrafik
+            // 
+            btnTabGrafik.Location = new Point(506, 8);
+            btnTabGrafik.Margin = new Padding(0, 0, 6, 0);
+            btnTabGrafik.Name = "btnTabGrafik";
+            btnTabGrafik.Size = new Size(170, 43);
+            btnTabGrafik.TabIndex = 3;
+            btnTabGrafik.Text = "Grafik & Knowledge Graph";
+            // 
+            // flowTabs
+            // 
+            flowTabs.Controls.Add(btnTabKoleksi);
+            flowTabs.Controls.Add(btnTabCatatan);
+            flowTabs.Controls.Add(btnTabTarget);
+            flowTabs.Controls.Add(btnTabGrafik);
+            flowTabs.Dock = DockStyle.Fill;
+            flowTabs.Location = new Point(0, 0);
+            flowTabs.Name = "flowTabs";
+            flowTabs.Padding = new Padding(28, 8, 28, 0);
+            flowTabs.Size = new Size(960, 51);
+            flowTabs.TabIndex = 0;
+            flowTabs.WrapContents = false;
+            // 
+            // pnlTabLine
+            // 
+            pnlTabLine.BackColor = Color.FromArgb(228, 223, 213);
+            pnlTabLine.Dock = DockStyle.Bottom;
+            pnlTabLine.Location = new Point(0, 51);
+            pnlTabLine.Name = "pnlTabLine";
+            pnlTabLine.Size = new Size(960, 1);
+            pnlTabLine.TabIndex = 1;
+            // 
+            // pnlTabs
+            // 
+            pnlTabs.BackColor = Color.FromArgb(251, 249, 245);
+            pnlTabs.Controls.Add(flowTabs);
+            pnlTabs.Controls.Add(pnlTabLine);
+            pnlTabs.Dock = DockStyle.Top;
+            pnlTabs.Location = new Point(0, 0);
+            pnlTabs.Name = "pnlTabs";
+            pnlTabs.Size = new Size(960, 52);
+            pnlTabs.TabIndex = 1;
             // 
             // UC_MenuUtama
             // 
-            AutoScaleMode = AutoScaleMode.None;
+            AutoScaleDimensions = new SizeF(96F, 96F);
+            AutoScaleMode = AutoScaleMode.Dpi;
+            BackColor = Color.FromArgb(251, 249, 245);
             Controls.Add(tabControl1);
-            ImeMode = ImeMode.HangulFull;
+            Controls.Add(pnlTabs);
             Name = "UC_MenuUtama";
             Size = new Size(960, 680);
             tabControl1.ResumeLayout(false);
+            pnlTabs.ResumeLayout(false);
+            flowTabs.ResumeLayout(false);
             ResumeLayout(false);
         }
 
@@ -106,5 +191,12 @@
         private TabPage tabPage2;
         private TabPage tabPage1;
         private TabControl tabControl1;
+        private Panel pnlTabs;
+        private Panel pnlTabLine;
+        private FlowLayoutPanel flowTabs;
+        private TabButton btnTabKoleksi;
+        private TabButton btnTabCatatan;
+        private TabButton btnTabTarget;
+        private TabButton btnTabGrafik;
     }
 }

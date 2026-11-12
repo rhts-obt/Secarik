@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560">
+<rect width="880" height="560" fill="#F9FAFB"/>
+<g id="Step_Header" transform="translate(20, 16)">
+  <circle cx="14" cy="14" r="14" fill="#1F2937"/>
+  <text x="14" y="19" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">1.3</text>
+  <text x="36" y="14" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="bold" fill="#1F2937">Metadata Terisi Otomatis</text>
+  <text x="36" y="28" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" fill="#6B7280">Judul otomatis terisi dari nama file; user melengkapi data lalu klik Simpan.</text>
+</g>
+<g id="Window_Shell" transform="translate(20, 50)">
+  <rect x="0" y="3" width="840" height="490" rx="8" fill="rgba(0,0,0,0.06)"/>
+  <rect x="0" y="0" width="840" height="490" rx="8" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+  <path d="M 0 8 Q 0 0 8 0 L 832 0 Q 840 0 840 8 L 840 26 L 0 26 Z" fill="#E5E7EB"/>
+  <line x1="0" y1="26" x2="840" y2="26" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="12" y="17" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#1F2937">Secarik - Perpustakaan Pribadi</text>
+  <line x1="790" y1="13" x2="798" y2="13" stroke="#6B7280" stroke-width="1.2"/>
+  <rect x="808" y="9" width="8" height="8" fill="none" stroke="#6B7280" stroke-width="1"/>
+  <line x1="826" y1="9" x2="834" y2="17" stroke="#6B7280" stroke-width="1.2"/>
+  <line x1="834" y1="9" x2="826" y2="17" stroke="#6B7280" stroke-width="1.2"/>
+  <g id="Screen_Content" transform="translate(0, 26)">
+<rect x="0" y="0" width="840" height="464" fill="rgba(0,0,0,0.3)"/>
+<rect x="180.0" y="25" width="480" height="410" rx="8" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.5"/>
+<text x="200.0" y="51" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#1F2937">Tambah Buku Baru</text>
+<line x1="180.0" y1="61" x2="660.0" y2="61" stroke="#D1D5DB"/>
+<rect x="200.0" y="71" width="440" height="42" rx="6" fill="#F0FDF4" stroke="#86EFAC"/>
+<text x="216.0" y="96" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#15803D">✔ Clean_Code_Handbook.pdf  (4.8 MB)</text>
+<text x="200.0" y="125" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#1F2937">Judul Lengkap Buku *</text>
+<rect x="200.0" y="129" width="440" height="24" rx="4" fill="#FFFFFF" stroke="#1F2937"/>
+<text x="208.0" y="145" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#111827">Clean Code: A Handbook of Agile Software Craftsmanship</text>
+<text x="200.0" y="163" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#1F2937">Penulis / Pengarang *</text>
+<rect x="200.0" y="167" width="440" height="24" rx="4" fill="#FFFFFF" stroke="#1F2937"/>
+<text x="208.0" y="183" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#111827">Robert C. Martin</text>
+<text x="200.0" y="201" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#1F2937">Tahun Terbit | Kategori ▾</text>
+<rect x="200.0" y="205" width="200" height="24" rx="4" fill="#FFFFFF" stroke="#1F2937"/>
+<text x="208.0" y="221" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#111827">2008</text>
+<rect x="410.0" y="205" width="210" height="24" rx="4" fill="#FFFFFF" stroke="#1F2937"/>
+<text x="418.0" y="221" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#111827">Sains &amp; Teknologi ▾</text>
+<text x="200.0" y="239" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#1F2937">Status: ( ) Belum Dibaca   (•) Sedang Dibaca   ( ) Selesai</text>
+<line x1="180.0" y1="390" x2="660.0" y2="390" stroke="#D1D5DB"/>
+<rect x="530.0" y="399" width="110" height="28" rx="4" fill="#1F2937"/>
+<text x="585.0" y="417" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">Simpan Buku ↵</text>
+<circle cx="640.0" cy="413" r="7" fill="#EF4444" opacity="0.9"/>
+<text x="640.0" y="416" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="7" fill="#FFFFFF">👆</text>
+  </g>
+</g>
+</svg>

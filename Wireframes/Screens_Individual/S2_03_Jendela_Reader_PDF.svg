@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560">
+<rect width="880" height="560" fill="#F9FAFB"/>
+<g id="Step_Header" transform="translate(20, 16)">
+  <circle cx="14" cy="14" r="14" fill="#1F2937"/>
+  <text x="14" y="19" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">2.3</text>
+  <text x="36" y="14" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="bold" fill="#1F2937">Jendela PDF Reader Terbuka</text>
+  <text x="36" y="28" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" fill="#6B7280">Dokumen PDF ditampilkan utuh di jendela FormPembaca menggunakan Edge WebView2.</text>
+</g>
+<g id="Window_Shell" transform="translate(20, 50)">
+  <rect x="0" y="3" width="840" height="490" rx="8" fill="rgba(0,0,0,0.06)"/>
+  <rect x="0" y="0" width="840" height="490" rx="8" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+  <path d="M 0 8 Q 0 0 8 0 L 832 0 Q 840 0 840 8 L 840 26 L 0 26 Z" fill="#E5E7EB"/>
+  <line x1="0" y1="26" x2="840" y2="26" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="12" y="17" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#1F2937">Secarik - Perpustakaan Pribadi</text>
+  <line x1="790" y1="13" x2="798" y2="13" stroke="#6B7280" stroke-width="1.2"/>
+  <rect x="808" y="9" width="8" height="8" fill="none" stroke="#6B7280" stroke-width="1"/>
+  <line x1="826" y1="9" x2="834" y2="17" stroke="#6B7280" stroke-width="1.2"/>
+  <line x1="834" y1="9" x2="826" y2="17" stroke="#6B7280" stroke-width="1.2"/>
+  <g id="Screen_Content" transform="translate(0, 26)">
+<rect x="0" y="0" width="840" height="28" fill="#E5E7EB"/>
+<text x="14" y="18" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1F2937">Halaman: 1 / 464  |  Zoom: 100% ▾  |  Cari Teks: [Ctrl+F]  |  Fit to Width</text>
+<rect x="160.0" y="40" width="520" height="400" rx="4" fill="#FFFFFF" stroke="#9CA3AF"/>
+<text x="190.0" y="80" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#1F2937">Foreword by James O. Coplien</text>
+<line x1="190.0" y1="90" x2="650.0" y2="90" stroke="#D1D5DB"/>
+<rect x="190.0" y="115" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="133" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="151" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="169" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="187" width="300" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="205" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="223" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="241" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="259" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="277" width="440" height="7" rx="3.5" fill="#D1D5DB"/>
+<rect x="190.0" y="310" width="460" height="75" rx="4" fill="#F3F4F6" stroke="#D1D5DB"/>
+<text x="205.0" y="335" font-family="Consolas, monospace" font-size="9.5" fill="#1F2937">public void cleanCodeExample() &#123;</text>
+<text x="220.0" y="355" font-family="Consolas, monospace" font-size="9.5" fill="#1F2937">// Readable code is maintainable code</text>
+<text x="205.0" y="375" font-family="Consolas, monospace" font-size="9.5" fill="#1F2937">&#125;</text>
+  </g>
+</g>
+</svg>

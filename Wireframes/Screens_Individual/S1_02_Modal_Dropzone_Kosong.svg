@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560">
+<rect width="880" height="560" fill="#F9FAFB"/>
+<g id="Step_Header" transform="translate(20, 16)">
+  <circle cx="14" cy="14" r="14" fill="#1F2937"/>
+  <text x="14" y="19" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">1.2</text>
+  <text x="36" y="14" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="bold" fill="#1F2937">Dialog Modal Muncul</text>
+  <text x="36" y="28" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" fill="#6B7280">Area dropzone garis putus-putus siap menerima file PDF lokal.</text>
+</g>
+<g id="Window_Shell" transform="translate(20, 50)">
+  <rect x="0" y="3" width="840" height="490" rx="8" fill="rgba(0,0,0,0.06)"/>
+  <rect x="0" y="0" width="840" height="490" rx="8" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+  <path d="M 0 8 Q 0 0 8 0 L 832 0 Q 840 0 840 8 L 840 26 L 0 26 Z" fill="#E5E7EB"/>
+  <line x1="0" y1="26" x2="840" y2="26" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="12" y="17" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#1F2937">Secarik - Perpustakaan Pribadi</text>
+  <line x1="790" y1="13" x2="798" y2="13" stroke="#6B7280" stroke-width="1.2"/>
+  <rect x="808" y="9" width="8" height="8" fill="none" stroke="#6B7280" stroke-width="1"/>
+  <line x1="826" y1="9" x2="834" y2="17" stroke="#6B7280" stroke-width="1.2"/>
+  <line x1="834" y1="9" x2="826" y2="17" stroke="#6B7280" stroke-width="1.2"/>
+  <g id="Screen_Content" transform="translate(0, 26)">
+<rect x="0" y="0" width="840" height="464" fill="rgba(0,0,0,0.3)"/>
+<rect x="180.0" y="25" width="480" height="410" rx="8" fill="#FFFFFF" stroke="#9CA3AF" stroke-width="1.5"/>
+<text x="200.0" y="51" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#1F2937">Tambah Buku Baru</text>
+<line x1="180.0" y1="61" x2="660.0" y2="61" stroke="#D1D5DB"/>
+<rect x="200.0" y="71" width="440" height="75" rx="6" fill="#F9FAFB" stroke="#1F2937" stroke-dasharray="5,3" stroke-width="1.5"/>
+<text x="420.0" y="101" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#1F2937">📄 Tarik &amp; lepas file PDF buku di sini</text>
+<rect x="360.0" y="111" width="120" height="22" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="420.0" y="125" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#1F2937">Jelajahi File Lokal</text>
+<text x="202.0" y="161" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8.5" fill="#6B7280">Status: Belum ada file dipilih (wajib .pdf)</text>
+<text x="200.0" y="175" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#1F2937">Judul Lengkap Buku *</text>
+<rect x="200.0" y="179" width="440" height="24" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="200.0" y="217" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#1F2937">Penulis / Pengarang *</text>
+<rect x="200.0" y="221" width="440" height="24" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="200.0" y="259" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#1F2937">Tahun Terbit | Kategori ▾</text>
+<rect x="200.0" y="263" width="200" height="24" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+<rect x="410.0" y="263" width="210" height="24" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+<line x1="180.0" y1="390" x2="660.0" y2="390" stroke="#D1D5DB"/>
+<rect x="540.0" y="399" width="100" height="26" rx="4" fill="#9CA3AF"/>
+<text x="590.0" y="415" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#FFFFFF">Simpan Buku</text>
+<rect x="460.0" y="399" width="70" height="26" rx="4" fill="#FFFFFF" stroke="#D1D5DB"/>
+<text x="495.0" y="415" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6B7280">Batal</text>
+  </g>
+</g>
+</svg>

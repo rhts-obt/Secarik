@@ -14,56 +14,87 @@ namespace AppPerpustakaan
             pnlSidebar.Dock = DockStyle.Left;
             pnlContent.Dock = DockStyle.Fill;
 
+            // Kartu target & status database di sidebar ikut diperbarui saat data berubah
+            AppEvents.DataChanged += RefreshSidebar;
+            FormClosed += (s, e) => AppEvents.DataChanged -= RefreshSidebar;
+            RefreshSidebar();
+
             // Tampilan awal langsung ke Dashboard
-            ShowUserControl(new UC_Dashbord());
+            ShowUserControl(new UC_Dashbord(), btnDashboard);
         }
 
-        private void ShowUserControl(UserControl uc)
+        private void ShowUserControl(UserControl uc, NavButton? aktif = null)
         {
-            pnlContent.Controls.Clear();
+            // Bebaskan kontrol lama agar tidak menumpuk di memori
+            foreach (Control lama in pnlContent.Controls.Cast<Control>().ToList())
+            {
+                pnlContent.Controls.Remove(lama);
+                lama.Dispose();
+            }
+
             uc.Dock = DockStyle.Fill;
             pnlContent.Controls.Add(uc);
             uc.BringToFront();
+
+            foreach (var nav in new[] { btnDashboard, btnMenuUtama, btnsettings, btnAbout })
+                nav.Active = nav == aktif;
         }
 
-        private void btnDashboard_Click(object sender, EventArgs e)
+        private void RefreshSidebar()
         {
-            ShowUserControl(new UC_Dashbord());
+            if (Theme.IsDesignMode || IsDisposed) return;
+            try
+            {
+                int tahun = DateTime.Now.Year;
+                int target = DatabaseHelper.GetTarget(tahun);
+                int selesai = DatabaseHelper.CountFinishedInYear(tahun);
+                var ringkasan = DatabaseHelper.GetRingkasan();
+
+                lblTargetTitle.Text = $"TARGET {tahun}";
+                if (target > 0)
+                {
+                    int persen = Math.Min(100, (int)Math.Round(selesai * 100.0 / target));
+                    progressTarget.Value = persen;
+                    lblTargetPersen.Text = $"{selesai}/{target} buku ({persen}%)";
+                }
+                else
+                {
+                    progressTarget.Value = 0;
+                    lblTargetPersen.Text = "Target belum diatur";
+                }
+                lblDbStatus.Text = $"SQLite terhubung · {ringkasan.Total} buku";
+            }
+            catch
+            {
+                lblDbStatus.Text = "Database tidak terhubung";
+            }
         }
 
-        private void btnMenuUtama_Click(object sender, EventArgs e)
+        private void btnDashboard_Click(object? sender, EventArgs e)
         {
-            ShowUserControl(new UC_MenuUtama());
+            ShowUserControl(new UC_Dashbord(), btnDashboard);
         }
 
-        private void btnSettings_Click(object sender, EventArgs e)
+        private void btnMenuUtama_Click(object? sender, EventArgs e)
         {
-            ShowUserControl(new UC_Setting());
+            ShowUserControl(new UC_MenuUtama(), btnMenuUtama);
         }
 
-        private void btnAbout_Click(object sender, EventArgs e)
+        private void btnSettings_Click(object? sender, EventArgs e)
         {
-            ShowUserControl(new UC_About());
+            ShowUserControl(new UC_Setting(), btnsettings);
         }
 
-        private void pnlSidebar_Paint(object sender, PaintEventArgs e)
+        private void btnAbout_Click(object? sender, EventArgs e)
         {
-
+            ShowUserControl(new UC_About(), btnAbout);
         }
 
-        private void btnMenuUtama_Click_1(object sender, EventArgs e)
+        private void pnlSidebar_Paint(object? sender, PaintEventArgs e)
         {
-            ShowUserControl(new UC_MenuUtama());
-        }
-
-        private void btnsettings_Click_1(object sender, EventArgs e)
-        {
-            ShowUserControl(new UC_Setting());
-        }
-
-        private void btnAbout_Click_1(object sender, EventArgs e)
-        {
-            ShowUserControl(new UC_About());
+            // Garis pemisah tipis di tepi kanan sidebar
+            using var pen = new Pen(Theme.Border);
+            e.Graphics.DrawLine(pen, pnlSidebar.Width - 1, 0, pnlSidebar.Width - 1, pnlSidebar.Height);
         }
     }
 }

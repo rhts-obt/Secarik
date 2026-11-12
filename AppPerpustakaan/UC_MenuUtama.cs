@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 using System.ComponentModel;
 using System.Data;
@@ -12,10 +12,20 @@ namespace AppPerpustakaan
 {
     public partial class UC_MenuUtama : UserControl
     {
+        private TabButton[] _tombolTab = Array.Empty<TabButton>();
+
         public UC_MenuUtama()
         {
             InitializeComponent();
             MuatSemuaModul();
+
+            _tombolTab = new[] { btnTabKoleksi, btnTabCatatan, btnTabTarget, btnTabGrafik };
+            for (int i = 0; i < _tombolTab.Length; i++)
+            {
+                int indeks = i;
+                _tombolTab[i].Click += (s, e) => tabControl1.SelectedIndex = indeks;
+            }
+            PerbaruiTombolTab();
         }
 
         private void MuatSemuaModul()
@@ -36,7 +46,16 @@ namespace AppPerpustakaan
             UC_Grafik ucGrafik = new UC_Grafik { Dock = DockStyle.Fill };
             tabPage4.Controls.Add(ucGrafik);
         }
+
+        private void tabControl1_SelectedIndexChanged(object? sender, EventArgs e)
+        {
+            PerbaruiTombolTab();
+        }
+
+        private void PerbaruiTombolTab()
+        {
+            for (int i = 0; i < _tombolTab.Length; i++)
+                _tombolTab[i].Selected = i == tabControl1.SelectedIndex;
+        }
     }
 }
-
-

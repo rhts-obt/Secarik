@@ -1,0 +1,415 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="2800" height="1850" viewBox="0 0 2800 1850">
+<defs>
+
+        <marker id="arrow_1E4D3B" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1E4D3B"/>
+        </marker>
+
+        <marker id="arrow_B85D3B" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#B85D3B"/>
+        </marker>
+
+        <marker id="arrow_1D4ED8" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#1D4ED8"/>
+        </marker>
+
+        <marker id="arrow_7C3AED" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#7C3AED"/>
+        </marker>
+
+        <marker id="arrow_6E675F" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#6E675F"/>
+        </marker>
+
+        <marker id="arrow_2563EB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 8 5 L 0 8.5 z" fill="#2563EB"/>
+        </marker>
+</defs>
+<rect width="2800" height="1850" fill="#F7F5EE"/>
+<g id="Master_Header">
+  <text x="60" y="52" font-family="Georgia, 'Times New Roman', serif" font-size="28" font-weight="bold" fill="#1E4D3B">Secarik — Alur Kerja &amp; Diagram Navigasi Antarmuka (App User &amp; Screen Flow)</text>
+  <text x="60" y="80" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" fill="#6E675F">Arsitektur Interaksi Pengguna Aplikasi Perpustakaan Pribadi Berbasis Windows Forms (.NET 8.0) &amp; SQLite</text>
+  <g id="Legend">
+    <rect x="1920" y="45" width="167.0" height="24" rx="12" fill="#E8ECE9" stroke="#1E4D3B" stroke-width="0.8"/>
+    <circle cx="1930" cy="57" r="4" fill="#1E4D3B"/>
+    <text x="1940" y="61" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#1E4D3B">Layar Utama (Window/View)</text>
+    <rect x="2099.0" y="45" width="143.8" height="24" rx="12" fill="#FDF2E9" stroke="#B85D3B" stroke-width="0.8"/>
+    <circle cx="2109.0" cy="57" r="4" fill="#B85D3B"/>
+    <text x="2119.0" y="61" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#B85D3B">Dialog Modal (Pop-up)</text>
+    <rect x="2254.8" y="45" width="167.0" height="24" rx="12" fill="#EFF6FF" stroke="#1D4ED8" stroke-width="0.8"/>
+    <circle cx="2264.8" cy="57" r="4" fill="#1D4ED8"/>
+    <text x="2274.8" y="61" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#1D4ED8">Aksi / Interaksi Pengguna</text>
+    <rect x="2433.8" y="45" width="184.4" height="24" rx="12" fill="#F3F4F6" stroke="#4B5563" stroke-width="0.8"/>
+    <circle cx="2443.8" cy="57" r="4" fill="#4B5563"/>
+    <text x="2453.8" y="61" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#4B5563">Sistem &amp; Database SQLite</text>
+    <rect x="2630.2000000000003" y="45" width="161.2" height="24" rx="12" fill="#F5F3FF" stroke="#7C3AED" stroke-width="0.8"/>
+    <circle cx="2640.2000000000003" cy="57" r="4" fill="#7C3AED"/>
+    <text x="2650.2000000000003" y="61" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#7C3AED">Output Visual / WebView2</text>
+  </g>
+</g>
+<g id="Fase_1_Inisialisasi">
+  <rect x="60" y="115" width="460" height="42" rx="8" fill="#1E4D3B"/>
+  <text x="78" y="141" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF">TAHAP 1: INISIALISASI &amp; JENDELA INDUK (SHELL)</text>
+<g transform="translate(60, 180)">
+  <rect x="0" y="2" width="460" height="95" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="460" height="95" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="460" height="4" rx="10" fill="#4B5563"/>
+  <rect x="341.0" y="12" width="107.0" height="20" rx="10" fill="#F3F4F6"/>
+  <text x="394.5" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#4B5563">System Startup</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">1. Aplikasi Dijalankan (Program.cs)</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Main() -&gt; ApplicationConfiguration.Initialize()</text>
+</g>
+  <text x="76" y="244" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Mengaktifkan High-DPI &amp; Font Bawaan Sistem</text>
+  <text x="76" y="260" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Menyiapkan titik masuk utama form</text>
+<line x1="290" y1="275" x2="290" y2="315" stroke="#4B5563" stroke-width="2" marker-end="url(#arrow_4B5563)"/>
+<rect x="258.0" y="276.0" width="74.0" height="17" rx="4" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="0.8"/>
+<text x="290.0" y="288.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="600" fill="#4B5563">Koneksi DB</text>
+<g transform="translate(60, 315)">
+  <rect x="0" y="2" width="460" height="140" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="460" height="140" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="460" height="4" rx="10" fill="#4B5563"/>
+  <rect x="347.5" y="12" width="100.5" height="20" rx="10" fill="#F3F4F6"/>
+  <text x="397.75" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#4B5563">SQLite Engine</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">2. Inisialisasi Database (DatabaseHelper)</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Folder: %LocalAppData%\Secarik\perpustakaan.db</text>
+</g>
+  <text x="76" y="380" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• PRAGMA foreign_keys = ON; (Integritas Cascade)</text>
+  <text x="76" y="398" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Buat 6 Tabel: Ebooks, Notes, Categories, Settings, Nodes, Edges</text>
+  <text x="76" y="416" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Auto-migrasi otomatis dari folder lawas (PustakaKu) jika ada</text>
+  <text x="76" y="434" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Auto-seeding 7 Kategori awal jika tabel Categories kosong</text>
+<line x1="290" y1="455" x2="290" y2="495" stroke="#1E4D3B" stroke-width="2" marker-end="url(#arrow_1E4D3B)"/>
+<rect x="258.0" y="456.0" width="74.0" height="17" rx="4" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="0.8"/>
+<text x="290.0" y="468.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="600" fill="#1E4D3B">Buka Form1</text>
+<g transform="translate(60, 495)">
+  <rect x="0" y="2" width="460" height="210" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="460" height="210" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="460" height="4" rx="10" fill="#1E4D3B"/>
+  <rect x="347.5" y="12" width="100.5" height="20" rx="10" fill="#E8ECE9"/>
+  <text x="397.75" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1E4D3B">Main Shell UI</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">3. Jendela Utama: Form1 (Single Shell)</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Kontainer Navigasi Kiri + Area Konten Kanan</text>
+</g>
+  <text x="76" y="560" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">Sidebar Kiri (Lebar 230px, DockStyle.Left):</text>
+  <text x="76" y="578" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Brand Header: Logo "Secarik" + Sub "Perpustakaan Pribadi"</text>
+  <text x="76" y="596" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• 4 Tombol NavButton: Dashboard | Menu Utama | Pengaturan | Tentang</text>
+  <text x="76" y="614" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Widget Target Membaca: Progress Bar capaian buku tahun berjalan</text>
+  <text x="76" y="632" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Status DB Real-Time: "SQLite terhubung · X buku"</text>
+  <text x="76" y="654" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">Area Konten (pnlContent, DockStyle.Fill):</text>
+  <text x="76" y="672" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• ShowUserControl(uc): Dispose kontrol lama -> Mount kontrol baru</text>
+  <text x="76" y="690" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">• Terikat event AppEvents.DataChanged -> Auto Refresh Sidebar</text>
+</g>
+<g id="Fase_2_Dashboard_Hub">
+  <rect x="570" y="115" width="620" height="42" rx="8" fill="#1E4D3B"/>
+  <text x="588" y="141" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF">TAHAP 2: BERANDA &amp; PUSAT METRIK (UC_DASHBORD)</text>
+<line x1="520" y1="550" x2="570" y2="260" stroke="#1E4D3B" stroke-width="2" marker-end="url(#arrow_1E4D3B)"/>
+<rect x="477.8" y="386.0" width="144.4" height="17" rx="4" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="0.8"/>
+<text x="545.0" y="398.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="600" fill="#1E4D3B">Default Tampilan Awal</text>
+<g transform="translate(570, 180)">
+  <rect x="0" y="2" width="620" height="310" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="620" height="310" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="620" height="4" rx="10" fill="#1E4D3B"/>
+  <rect x="507.5" y="12" width="100.5" height="20" rx="10" fill="#E8ECE9"/>
+  <text x="557.75" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1E4D3B">Beranda Utama</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Layar Beranda: UC_Dashbord</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Ringkasan visual kesehatan koleksi dan kebiasaan membaca</text>
+</g>
+  <rect x="586" y="245" width="138" height="58" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="594" y="261" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8.5" font-weight="bold" fill="#6E675F">TOTAL KOLEKSI</text>
+  <text x="594" y="281" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#23201D">12 Buku</text>
+  <text x="594" y="294" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#6E675F">4 belum · 1 referensi</text>
+  <rect x="734" y="245" width="138" height="58" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="742" y="261" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8.5" font-weight="bold" fill="#6E675F">SEDANG DIBACA</text>
+  <text x="742" y="281" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#1D4ED8">3 Buku</text>
+  <text x="742" y="294" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#6E675F">Aktif dibaca</text>
+  <rect x="882" y="245" width="138" height="58" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="890" y="261" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8.5" font-weight="bold" fill="#6E675F">SELESAI DIBACA</text>
+  <text x="890" y="281" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#1E4D3B">5 Buku</text>
+  <text x="890" y="294" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#6E675F">5/12 dari target 2026</text>
+  <rect x="1030" y="245" width="138" height="58" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="1038" y="261" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8.5" font-weight="bold" fill="#6E675F">CATATAN</text>
+  <text x="1038" y="281" font-family="Georgia, 'Times New Roman', serif" font-size="16" font-weight="bold" fill="#B85D3B">8 Catatan</text>
+  <text x="1038" y="294" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#6E675F">Refleksi tersimpan</text>
+  <rect x="586" y="313" width="588" height="96" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <rect x="586" y="313" width="588" height="20" rx="6" fill="#FBF9F5"/>
+  <text x="598" y="327" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#6E675F">Daftar Buku Terbaru (Maksimal 8 Buku)</text>
+  <text x="598" y="349" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#23201D">Clean Code — Robert C. Martin (Sains &amp; Teknologi) · [Sedang Dibaca]</text>
+  <text x="598" y="367" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#23201D">Atomic Habits — James Clear (Umum) · [Selesai]</text>
+  <text x="598" y="385" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#23201D">Filosofi Teras — Henry Manampiring (Filsafat) · [Belum Dibaca]</text>
+  <rect x="586" y="419" width="280" height="34" rx="6" fill="#1E4D3B"/>
+  <text x="726" y="440" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11.5" font-weight="bold" fill="#FFFFFF">+ Tambah Buku Baru (btnTambahBuku)</text>
+  <text x="881" y="440" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Langsung membuka form dialog unggah katalog</text>
+</g>
+<line x1="710" y1="490" x2="710" y2="560" stroke="#B85D3B" stroke-width="2" marker-end="url(#arrow_B85D3B)"/>
+<rect x="658.8" y="506.0" width="112.4" height="17" rx="4" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="0.8"/>
+<text x="710.0" y="518.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="600" fill="#B85D3B">Klik Tambah Buku</text>
+<g id="Fase_3_Modal_FormBuku">
+<g transform="translate(570, 560)">
+  <rect x="0" y="2" width="620" height="290" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="620" height="290" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="620" height="4" rx="10" fill="#B85D3B"/>
+  <rect x="514.0" y="12" width="94.0" height="20" rx="10" fill="#FDF2E9"/>
+  <text x="561.0" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#B85D3B">Modal Pop-up</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Dialog Modal: FormBuku (Katalog &amp;amp; Upload)</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Input dokumen PDF, metadata katalog, dan klasifikasi bacaan</text>
+</g>
+  <rect x="586" y="620" width="285" height="130" rx="8" fill="#F2EFE9" stroke="#B8AF9F" stroke-dasharray="4,3"/>
+  <text x="728" y="646" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#1E4D3B">1. Unggah Berkas PDF (Wajib)</text>
+  <text x="728" y="668" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">• Drag &amp; Drop PDF ke area dropZone</text>
+  <text x="728" y="686" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">• Atau klik "Jelajahi File Lokal"</text>
+  <text x="728" y="706" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#1E4D3B">Auto-fill Judul dari nama file</text>
+  <text x="728" y="726" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#6E675F">Validasi ekstensi wajib .pdf</text>
+  <rect x="884" y="620" width="285" height="130" rx="8" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="1026" y="644" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#23201D">2. Isi Metadata Buku</text>
+  <text x="896" y="664" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">• Judul Buku (*) &amp; Penulis (*)</text>
+  <text x="896" y="682" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">• Tahun Terbit &amp; Penerbit</text>
+  <text x="896" y="700" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">• Nomor ISBN &amp; Kategori (Dropdown)</text>
+  <text x="896" y="718" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">• Status: Belum / Sedang / Selesai / Ref</text>
+  <text x="896" y="736" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">• Tag Topik (#) &amp; Sinopsis / Ringkasan</text>
+  <rect x="586" y="764" width="588" height="66" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="602" y="788" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">Simpan ke Database SQLite (AddBook / UpdateBook):</text>
+  <text x="602" y="808" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" fill="#6E675F">Jika status = 'Selesai', otomatis set TanggalSelesai = NOW. Memicu AppEvents.RaiseDataChanged().</text>
+  <text x="602" y="824" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#1E4D3B">-> DialogResult = OK -> Menutup modal -> Beranda / Koleksi reload tabel otomatis.</text>
+</g>
+<g id="Fase_4_Menu_Utama">
+  <rect x="1240" y="115" width="1500" height="42" rx="8" fill="#1E4D3B"/>
+  <text x="1258" y="141" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF">TAHAP 3: MENU UTAMA — 4 SUB-MODUL TAB (UC_MENUUTAMA)</text>
+<line x1="520" y1="580" x2="1240" y2="140" stroke="#1E4D3B" stroke-width="2" marker-end="url(#arrow_1E4D3B)"/>
+<rect x="832.0" y="341.0" width="106.0" height="17" rx="4" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="0.8"/>
+<text x="880.0" y="353.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="600" fill="#1E4D3B">Klik Menu Utama</text>
+<g transform="translate(1240, 180)">
+  <rect x="0" y="2" width="1500" height="130" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="1500" height="130" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="1500" height="4" rx="10" fill="#1E4D3B"/>
+  <rect x="1387.5" y="12" width="100.5" height="20" rx="10" fill="#E8ECE9"/>
+  <text x="1437.75" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1E4D3B">Tab Container</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Kontainer Tab Utama: UC_MenuUtama</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Navigasi tab terintegrasi dengan tombol TabButton aktif bersinkronisasi</text>
+</g>
+  <rect x="1260" y="245" width="350" height="50" rx="8" fill="#E8ECE9" stroke="#DCD5C9"/>
+  <rect x="1260" y="291" width="350" height="4" fill="#1E4D3B"/>
+  <text x="1274" y="267" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11.5" font-weight="bold" fill="#1E4D3B">TAB 1: KOLEKSI BUKU</text>
+  <text x="1274" y="285" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">Katalog, filter, baca PDF internal</text>
+  <rect x="1625" y="245" width="350" height="50" rx="8" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="1639" y="267" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11.5" font-weight="bold" fill="#23201D">TAB 2: CATATAN MEMBACA</text>
+  <text x="1639" y="285" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">Split-view form catatan & daftar</text>
+  <rect x="1990" y="245" width="350" height="50" rx="8" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="2004" y="267" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11.5" font-weight="bold" fill="#23201D">TAB 3: TARGET MEMBACA</text>
+  <text x="2004" y="285" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">Estimasi buku/bulan & target tahun</text>
+  <rect x="2355" y="245" width="350" height="50" rx="8" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="2369" y="267" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11.5" font-weight="bold" fill="#23201D">TAB 4: GRAFIK & KNOWLEDGE</text>
+  <text x="2369" y="285" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">Visualisasi WebView2 stat & relasi</text>
+<g transform="translate(1240, 340)">
+  <rect x="0" y="2" width="720" height="480" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="720" height="480" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="720" height="4" rx="10" fill="#1E4D3B"/>
+  <rect x="601.0" y="12" width="107.0" height="20" rx="10" fill="#E8ECE9"/>
+  <text x="654.5" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1E4D3B">Tab 1: Koleksi</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Sub-Modul 1: Koleksi Pustaka (UC_Koleksi)</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Pencarian kata kunci, filter ganda, dan aksi pengelolaan buku</text>
+</g>
+  <rect x="1256" y="400" width="688" height="40" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="1270" y="424" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" fill="#6E675F">🔍 Live Search (Judul, Penulis, Tag, ISBN, Penerbit) | cmbKategori ▾ | cmbStatus ▾</text>
+  <g id="Koleksi_Actions">
+    <rect x="1256" y="450" width="120" height="28" rx="6" fill="#1E4D3B" stroke="#DCD5C9"/>
+    <text x="1316.0" y="468" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">+ Tambah Buku</text>
+    <rect x="1384" y="450" width="100" height="28" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+    <text x="1434.0" y="468" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#23201D">Ubah</text>
+    <rect x="1492" y="450" width="100" height="28" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+    <text x="1542.0" y="468" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#23201D">📖 Baca PDF</text>
+    <rect x="1600" y="450" width="100" height="28" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+    <text x="1650.0" y="468" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#23201D">Status Baca ▾</text>
+    <rect x="1708" y="450" width="100" height="28" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+    <text x="1758.0" y="468" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#DC2626">Hapus</text>
+  </g>
+  <rect x="1256" y="490" width="688" height="180" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <rect x="1256" y="490" width="688" height="24" rx="6" fill="#FBF9F5"/>
+  <text x="1268" y="506" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#6E675F">Judul Buku · Penulis · Kategori · Tahun · Status · Lokasi PDF</text>
+  <text x="1268" y="528" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="600" fill="#1E4D3B">▶ Clean Code: A Handbook of Agile Software Craftsmanship [TERPILIH]</text>
+  <text x="1268" y="546" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#23201D">   Atomic Habits: Tiny Changes, Remarkable Results</text>
+  <text x="1268" y="564" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#23201D">   Filosofi Teras: Panduan Stoikisme Praktis</text>
+  <text x="1268" y="582" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#23201D">   Sapiens: Riwayat Singkat Umat Manusia</text>
+  <text x="1268" y="600" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#23201D">   The Pragmatic Programmer: Your Journey to Mastery</text>
+  <text x="1268" y="618" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#6E675F">   ... dan koleksi buku lainnya tersaring dinamis</text>
+  <rect x="1256" y="682" width="688" height="110" rx="6" fill="#E8ECE9" stroke="#1E4D3B"/>
+  <text x="1270" y="706" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">Alur Membaca Buku (BacaTerpilih / Double Click Baris):</text>
+  <text x="1270" y="728" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#23201D">1. Validasi File.Exists(FilePath) -> Beri peringatan jika file PDF dipindah/dihapus.</text>
+  <text x="1270" y="746" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#23201D">2. Auto Update Status: Jika status "Belum Dibaca", otomatis diubah ke "Sedang Dibaca".</text>
+  <text x="1270" y="764" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#23201D">3. Buka FormPembaca (WebView2 PDF viewer) / Fallback buka di PDF viewer Windows.</text>
+</g>
+<g transform="translate(2000, 340)">
+  <rect x="0" y="2" width="720" height="480" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="720" height="480" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="720" height="4" rx="10" fill="#1D4ED8"/>
+  <rect x="607.5" y="12" width="100.5" height="20" rx="10" fill="#EFF6FF"/>
+  <text x="657.75" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1D4ED8">PDF Reader UI</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Layar Pembaca PDF: FormPembaca</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Pembaca dokumen PDF berkecepatan tinggi berbasis Microsoft Edge WebView2</text>
+</g>
+  <rect x="2016" y="400" width="688" height="395" rx="8" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <rect x="2016" y="400" width="688" height="36" rx="8" fill="#EAE6DE"/>
+  <text x="2032" y="423" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#23201D">Clean Code.pdf — Secarik PDF Reader</text>
+  <text x="2630" y="423" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">100% ▾</text>
+  <rect x="2060" y="450" width="600" height="320" rx="4" fill="#FFFFFF" stroke="#B8AF9F"/>
+  <text x="2100" y="490" font-family="Georgia, 'Times New Roman', serif" font-size="18" font-weight="bold" fill="#23201D">Chapter 1: Clean Code</text>
+  <line x1="2100" y1="500" x2="2620" y2="500" stroke="#DCD5C9" stroke-width="1"/>
+  <text x="2100" y="530" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">There are two things required for writing clean code: knowledge and craft.</text>
+  <text x="2100" y="552" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">You must know what principles, patterns, and practices make code clean.</text>
+  <text x="2100" y="574" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#23201D">You must also acquire that elusive sense of craft through practice and failure...</text>
+  <rect x="2100" y="600" width="520" height="120" fill="#F8FAFC" stroke="#CBD5E1"/>
+  <text x="2120" y="630" font-family="Consolas, monospace" font-size="10.5" fill="#0F172A">// Contoh cuplikan kode yang dipelajari</text>
+  <text x="2120" y="650" font-family="Consolas, monospace" font-size="10.5" fill="#0F172A">public class BookReader &#123; public void Read() &#123; ... &#125; &#125;</text>
+<line x1="1960" y1="540" x2="2000" y2="540" stroke="#1D4ED8" stroke-width="2" marker-end="url(#arrow_1D4ED8)"/>
+<rect x="1938.4" y="521.0" width="93.2" height="17" rx="4" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="0.8"/>
+<text x="1980.0" y="533.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="600" fill="#1D4ED8">Buka Baca PDF</text>
+<g transform="translate(1240, 860)">
+  <rect x="0" y="2" width="720" height="480" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="720" height="480" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="720" height="4" rx="10" fill="#1E4D3B"/>
+  <rect x="601.0" y="12" width="107.0" height="20" rx="10" fill="#E8ECE9"/>
+  <text x="654.5" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1E4D3B">Tab 2: Catatan</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Sub-Modul 2: Catatan Buku Split-View (UC_Catatan)</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Input catatan terstruktur di kiri dan daftar/pratinjau detail di kanan</text>
+</g>
+  <rect x="1256" y="920" width="280" height="390" rx="8" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="1270" y="944" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">Panel Kiri: Form Catatan</text>
+  <text x="1270" y="968" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">1. Pilih Buku: cmbBuku ▾</text>
+  <text x="1270" y="990" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">2. Kategori: cmbKategori ▾ (Auto-filter)</text>
+  <text x="1270" y="1012" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">3. Judul: txtJudulCatatan</text>
+  <text x="1270" y="1034" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">4. Isi: txtIsiCatatan (Multiline)</text>
+  <rect x="1270" y="1050" width="252" height="160" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="1280" y="1074" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#23201D">Tulis kutipan / pemikiran penting...</text>
+  <rect x="1270" y="1240" width="160" height="32" rx="6" fill="#1E4D3B"/>
+  <text x="1350" y="1261" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#FFFFFF">Simpan Catatan</text>
+  <rect x="1438" y="1240" width="84" height="32" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="1480" y="1261" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#6E675F">Batal</text>
+  <rect x="1551" y="920" width="390" height="390" rx="8" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="1566" y="944" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">Panel Kanan: Daftar &amp; Pratinjau</text>
+  <rect x="1566" y="958" width="360" height="150" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="1576" y="978" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#6E675F">Buku | Kategori | Judul Catatan | Tanggal</text>
+  <text x="1576" y="998" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="600" fill="#1E4D3B">▶ Clean Code | Sains | Aturan Boy Scout [PILIH]</text>
+  <text x="1576" y="1018" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">   Atomic Habits | Umum | Hukum 1 Habit</text>
+  <text x="1576" y="1038" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">   Filosofi Teras | Filsafat | Dikotomi Kendali</text>
+  <rect x="1566" y="1125" width="360" height="165" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="1576" y="1148" font-family="Georgia, 'Times New Roman', serif" font-size="11.5" font-weight="bold" fill="#1E4D3B">Aturan Boy Scout · Sains &amp; Teknologi</text>
+  <text x="1576" y="1170" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">"Tinggalkan area perkemahan lebih bersih daripada saat kamu</text>
+  <text x="1576" y="1188" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">pertama kali menemukannya. Dalam kode: setiap kali memodifikasi,</text>
+  <text x="1576" y="1206" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">rapikan sedikit agar kode tetap sehat..."</text>
+  <text x="1576" y="1235" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#6E675F">[Ubah Catatan] -> Masuk Mode Edit | [Hapus] -> Konfirmasi Hapus</text>
+<g transform="translate(2000, 860)">
+  <rect x="0" y="2" width="345" height="480" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="345" height="480" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="345" height="4" rx="10" fill="#B85D3B"/>
+  <rect x="232.5" y="12" width="100.5" height="20" rx="10" fill="#FDF2E9"/>
+  <text x="282.75" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#B85D3B">Tab 3: Target</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Sub-Modul 3: Target (UC_Target)</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Kalkulasi kecepatan baca &amp; estimasi</text>
+</g>
+  <rect x="2016" y="920" width="313" height="150" rx="8" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="2030" y="946" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#23201D">Target Jumlah Buku 2026 :</text>
+  <rect x="2030" y="956" width="160" height="32" rx="6" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="2042" y="977" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12" font-weight="bold" fill="#23201D">12</text>
+  <rect x="2201" y="956" width="114" height="32" rx="6" fill="#B85D3B"/>
+  <text x="2258" y="977" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF">Simpan Target</text>
+  <rect x="2030" y="1002" width="285" height="12" rx="6" fill="#EAE6DE"/>
+  <rect x="2030" y="1002" width="120" height="12" rx="6" fill="#1E4D3B"/>
+  <text x="2030" y="1032" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">5 / 12 Buku Selesai (42%)</text>
+  <text x="2030" y="1050" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">Sisa 7 buku lagi · Butuh ± 3.5 buku/bulan</text>
+  <rect x="2016" y="1085" width="313" height="235" rx="8" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="2030" y="1110" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#1E4D3B">Buku Selesai Dibaca Tahun Ini:</text>
+  <text x="2030" y="1135" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">✔ Atomic Habits (Selesai: 05 Nov 2026)</text>
+  <text x="2030" y="1155" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">✔ Deep Work (Selesai: 22 Okt 2026)</text>
+  <text x="2030" y="1175" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">✔ Start With Why (Selesai: 14 Sep 2026)</text>
+  <text x="2030" y="1195" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">✔ Rework (Selesai: 02 Agu 2026)</text>
+  <text x="2030" y="1215" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">✔ The Psychology of Money (18 Jun 2026)</text>
+<g transform="translate(2365, 860)">
+  <rect x="0" y="2" width="355" height="480" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="355" height="480" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="355" height="4" rx="10" fill="#7C3AED"/>
+  <rect x="242.5" y="12" width="100.5" height="20" rx="10" fill="#F5F3FF"/>
+  <text x="292.75" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#7C3AED">Tab 4: Grafik</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Sub-Modul 4: Visualisasi (UC_Grafik)</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Statistik &amp; Knowledge Graph via WebView2</text>
+</g>
+  <rect x="2381" y="920" width="323" height="40" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="2395" y="944" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#6E675F">Periode: Tahun Ini ▾ | [Statistik] [Graph]</text>
+  <rect x="2381" y="972" width="323" height="200" rx="8" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <line x1="2541" y1="1050" x2="2471" y2="1010" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="2541" y1="1050" x2="2611" y2="1010" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="2541" y1="1050" x2="2491" y2="1110" stroke="#CBD5E1" stroke-width="1.5"/>
+  <line x1="2541" y1="1050" x2="2601" y2="1105" stroke="#CBD5E1" stroke-width="1.5"/>
+  <circle cx="2541" cy="1050" r="22" fill="#1E4D3B"/>
+  <text x="2541" y="1054" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8.5" font-weight="bold" fill="#FFFFFF">Buku</text>
+  <circle cx="2471" cy="1010" r="16" fill="#1D4ED8"/>
+  <text x="2471" y="1014" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#FFFFFF">Penulis</text>
+  <circle cx="2611" cy="1010" r="16" fill="#B85D3B"/>
+  <text x="2611" y="1014" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#FFFFFF">Kategori</text>
+  <circle cx="2491" cy="1110" r="15" fill="#7C3AED"/>
+  <text x="2491" y="1114" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#FFFFFF">Catatan</text>
+  <circle cx="2601" cy="1105" r="15" fill="#7C3AED"/>
+  <text x="2601" y="1109" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#FFFFFF">Catatan</text>
+  <rect x="2381" y="1185" width="323" height="135" rx="8" fill="#F5F3FF" stroke="#7C3AED"/>
+  <text x="2395" y="1208" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#7C3AED">Alur RebuildGraph() &amp; GetStatistik():</text>
+  <text x="2395" y="1230" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">1. Ekstrak entitas Buku, Penulis, Kategori, Catatan.</text>
+  <text x="2395" y="1248" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">2. Reset &amp; isi tabel Nodes (titik) &amp; Edges (relasi).</text>
+  <text x="2395" y="1266" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">3. Bangun string HTML5/Canvas offline via GrafikHtml.</text>
+  <text x="2395" y="1284" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#23201D">4. webView.NavigateToString(html) (Interaktif).</text>
+<g id="Fase_5_Setting_About">
+  <rect x="60" y="1380" width="1130" height="42" rx="8" fill="#1E4D3B"/>
+  <text x="78" y="1406" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="bold" fill="#FFFFFF">TAHAP 4: PENGATURAN &amp; INFORMASI SISTEM (UC_SETTING &amp; UC_ABOUT)</text>
+<g transform="translate(60, 1435)">
+  <rect x="0" y="2" width="600" height="360" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="600" height="360" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="600" height="4" rx="10" fill="#1E4D3B"/>
+  <rect x="507.0" y="12" width="81.0" height="20" rx="10" fill="#E8ECE9"/>
+  <text x="547.5" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1E4D3B">Pengaturan</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Modul Pengaturan: UC_Setting</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Kelola master kategori dan akses langsung folder database</text>
+</g>
+  <rect x="76" y="1495" width="275" height="270" rx="8" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="90" y="1519" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">1. Manajemen Kategori</text>
+  <text x="90" y="1541" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">• Tambah: textnamaTag + [Tambah Tag]</text>
+  <text x="90" y="1559" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">• UNIQUE NOCASE mencegah duplikasi nama</text>
+  <text x="90" y="1577" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">• ListBox: NamaKategori · X buku</text>
+  <text x="90" y="1595" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">• Hapus: DeleteCategory() -> buku terkait</text>
+  <text x="90" y="1613" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">  menjadi tanpa kategori (buku aman)</text>
+  <text x="90" y="1635" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#1E4D3B">Memicu AppEvents.RaiseDataChanged()</text>
+  <rect x="366" y="1495" width="275" height="270" rx="8" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="380" y="1519" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" font-weight="bold" fill="#1E4D3B">2. Lokasi Database &amp; Backup</text>
+  <text x="380" y="1541" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">Lokasi File SQLite:</text>
+  <rect x="380" y="1549" width="248" height="28" rx="4" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="388" y="1567" font-family="Consolas, monospace" font-size="8" fill="#23201D">%LocalAppData%\Secarik\perpustakaan.db</text>
+  <rect x="380" y="1589" width="248" height="34" rx="6" fill="#1E4D3B"/>
+  <text x="504" y="1610" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="bold" fill="#FFFFFF">📁 Buka Folder di Explorer</text>
+  <text x="380" y="1643" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">Process.Start(explorer): Memudahkan</text>
+  <text x="380" y="1661" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">pengguna menyalin / mencadangkan (backup)</text>
+  <text x="380" y="1679" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6E675F">seluruh pustaka data secara mandiri.</text>
+<g transform="translate(690, 1435)">
+  <rect x="0" y="2" width="500" height="360" rx="10" fill="rgba(0,0,0,0.04)"/>
+  <rect x="0" y="0" width="500" height="360" rx="10" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="1.4"/>
+  <rect x="0" y="0" width="500" height="4" rx="10" fill="#1E4D3B"/>
+  <rect x="426.5" y="12" width="61.5" height="20" rx="10" fill="#E8ECE9"/>
+  <text x="457.25" y="25" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#1E4D3B">Tentang</text>
+  <text x="16" y="26" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#23201D">Modul Tentang: UC_About</text>
+  <text x="16" y="44" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="11" fill="#6E675F">Identitas aplikasi, versi, dan penjelasan 4 pilar fitur utama</text>
+</g>
+  <rect x="706" y="1495" width="468" height="270" rx="8" fill="#FFFFFF" stroke="#DCD5C9"/>
+  <text x="722" y="1521" font-family="Georgia, 'Times New Roman', serif" font-size="14" font-weight="bold" fill="#1E4D3B">Secarik — Perpustakaan Pribadi (v1.4)</text>
+  <text x="722" y="1541" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" fill="#6E675F">Ruang baca digital pribadi yang tenang, rapi, dan sepenuhnya offline.</text>
+  <rect x="722" y="1565" width="436" height="40" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="734" y="1582" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#23201D">1. Manajemen Koleksi & Pembaca PDF</text>
+  <text x="734" y="1597" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#6E675F">Katalog buku lokal, drag & drop PDF, dan pembaca terintegrasi.</text>
+  <rect x="722" y="1611" width="436" height="40" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="734" y="1628" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#23201D">2. Catatan Membaca Terstruktur</text>
+  <text x="734" y="1643" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#6E675F">Pencatatan kutipan terikat ke ID buku dengan relasi cascade.</text>
+  <rect x="722" y="1657" width="436" height="40" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="734" y="1674" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#23201D">3. Target Membaca Tahunan</text>
+  <text x="734" y="1689" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#6E675F">Kalkulasi progres, kecepatan baca, dan sisa buku bulanan.</text>
+  <rect x="722" y="1703" width="436" height="40" rx="6" fill="#FBF9F5" stroke="#DCD5C9"/>
+  <text x="734" y="1720" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#23201D">4. Statistik & Knowledge Graph</text>
+  <text x="734" y="1735" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" fill="#6E675F">Grafik distribusi dan peta relasi pengetahuan interaktif.</text>
+</g>
+<line x1="290" y1="705" x2="290" y2="1435" stroke="#1E4D3B" stroke-width="2" marker-end="url(#arrow_1E4D3B)"/>
+<rect x="210.0" y="1051.0" width="170.0" height="17" rx="4" fill="#FFFFFF" stroke="#DCD5C9" stroke-width="0.8"/>
+<text x="290.0" y="1063.0" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="600" fill="#1E4D3B">Buka Pengaturan / Tentang</text>
+</svg>

@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="560" viewBox="0 0 880 560">
+<rect width="880" height="560" fill="#F9FAFB"/>
+<g id="Step_Header" transform="translate(20, 16)">
+  <circle cx="14" cy="14" r="14" fill="#1F2937"/>
+  <text x="14" y="19" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="12" font-weight="bold" fill="#FFFFFF">1.4</text>
+  <text x="36" y="14" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="13" font-weight="bold" fill="#1F2937">Tersimpan ke Database</text>
+  <text x="36" y="28" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" fill="#6B7280">Tabel ter-update menampilkan buku baru di urutan teratas &amp; toast sukses muncul.</text>
+</g>
+<g id="Window_Shell" transform="translate(20, 50)">
+  <rect x="0" y="3" width="840" height="490" rx="8" fill="rgba(0,0,0,0.06)"/>
+  <rect x="0" y="0" width="840" height="490" rx="8" fill="#FFFFFF" stroke="#D1D5DB" stroke-width="1.2"/>
+  <path d="M 0 8 Q 0 0 8 0 L 832 0 Q 840 0 840 8 L 840 26 L 0 26 Z" fill="#E5E7EB"/>
+  <line x1="0" y1="26" x2="840" y2="26" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="12" y="17" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10.5" font-weight="600" fill="#1F2937">Secarik - Perpustakaan Pribadi</text>
+  <line x1="790" y1="13" x2="798" y2="13" stroke="#6B7280" stroke-width="1.2"/>
+  <rect x="808" y="9" width="8" height="8" fill="none" stroke="#6B7280" stroke-width="1"/>
+  <line x1="826" y1="9" x2="834" y2="17" stroke="#6B7280" stroke-width="1.2"/>
+  <line x1="834" y1="9" x2="826" y2="17" stroke="#6B7280" stroke-width="1.2"/>
+  <g id="Screen_Content" transform="translate(0, 26)">
+<g id="Sidebar">
+  <rect x="0" y="0" width="150" height="464" fill="#F3F4F6" stroke="#D1D5DB" stroke-width="1"/>
+  <text x="14" y="24" font-family="Georgia, 'Times New Roman', serif" font-size="13" font-weight="bold" fill="#1F2937">Secarik</text>
+  <text x="14" y="36" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8.5" fill="#6B7280">Perpustakaan</text>
+  <text x="18" y="68" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#1F2937">Dashboard</text>
+  <rect x="10" y="80" width="130" height="24" rx="4" fill="#1F2937"/>
+  <text x="18" y="96" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" font-weight="bold" fill="#FFFFFF">Menu Utama</text>
+  <text x="18" y="124" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#1F2937">Pengaturan</text>
+  <text x="18" y="152" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#1F2937">Tentang</text>
+  <rect x="10" y="379" width="130" height="48" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/>
+  <text x="16" y="393" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="7.5" font-weight="bold" fill="#6B7280">TARGET 2026</text>
+  <rect x="16" y="399" width="118" height="5" rx="2.5" fill="#E5E7EB"/>
+  <rect x="16" y="399" width="53.1" height="5" rx="2.5" fill="#1F2937"/>
+  <text x="16" y="417" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" font-weight="bold" fill="#1F2937">5/12 buku</text>
+  <circle cx="16" cy="448" r="3" fill="#10B981"/>
+  <text x="24" y="451" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8" fill="#6B7280">SQLite terhubung</text>
+</g>
+<rect x="170" y="16" width="650" height="34" rx="6" fill="#F0FDF4" stroke="#86EFAC"/>
+<text x="184" y="38" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#15803D">✔ Sukses! Buku "Clean Code: A Handbook..." berhasil ditambahkan ke database.</text>
+<rect x="170" y="60" width="650" height="380" rx="6" fill="#FFFFFF" stroke="#D1D5DB"/>
+<rect x="170" y="60" width="650" height="26" rx="6" fill="#E5E7EB"/>
+<text x="182" y="77" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9" font-weight="bold" fill="#6B7280">Judul Buku · Penulis · Kategori · Status</text>
+<rect x="170" y="86" width="650" height="36" fill="#F3F4F6"/>
+<rect x="170" y="86" width="4" height="36" fill="#1F2937"/>
+<text x="184" y="108" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="10" font-weight="bold" fill="#1F2937">Clean Code: A Handbook of Agile Software Craftsmanship [BARU]</text>
+<text x="550" y="108" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="9.5" fill="#6B7280">Robert C. Martin</text>
+<rect x="720" y="94" width="85" height="18" rx="9" fill="#1F2937"/>
+<text x="762" y="107" text-anchor="middle" font-family="Segoe UI, -apple-system, BlinkMacSystemFont, Roboto, sans-serif" font-size="8.5" font-weight="bold" fill="#FFFFFF">Sedang Dibaca</text>
+<line x1="180" y1="152" x2="810" y2="152" stroke="#E5E7EB"/>
+<rect x="184" y="134" width="180" height="8" rx="4" fill="#D1D5DB"/>
+<rect x="550" y="134" width="100" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="730" y="130" width="70" height="16" rx="8" fill="#E5E7EB"/>
+<line x1="180" y1="184" x2="810" y2="184" stroke="#E5E7EB"/>
+<rect x="184" y="166" width="180" height="8" rx="4" fill="#D1D5DB"/>
+<rect x="550" y="166" width="100" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="730" y="162" width="70" height="16" rx="8" fill="#E5E7EB"/>
+<line x1="180" y1="216" x2="810" y2="216" stroke="#E5E7EB"/>
+<rect x="184" y="198" width="180" height="8" rx="4" fill="#D1D5DB"/>
+<rect x="550" y="198" width="100" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="730" y="194" width="70" height="16" rx="8" fill="#E5E7EB"/>
+<line x1="180" y1="248" x2="810" y2="248" stroke="#E5E7EB"/>
+<rect x="184" y="230" width="180" height="8" rx="4" fill="#D1D5DB"/>
+<rect x="550" y="230" width="100" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="730" y="226" width="70" height="16" rx="8" fill="#E5E7EB"/>
+<line x1="180" y1="280" x2="810" y2="280" stroke="#E5E7EB"/>
+<rect x="184" y="262" width="180" height="8" rx="4" fill="#D1D5DB"/>
+<rect x="550" y="262" width="100" height="8" rx="4" fill="#E5E7EB"/>
+<rect x="730" y="258" width="70" height="16" rx="8" fill="#E5E7EB"/>
+  </g>
+</g>
+</svg>
