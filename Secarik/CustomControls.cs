@@ -1,9 +1,27 @@
+// ============================================================================
+// FILE        : CustomControls.cs
+// PERAN       : Koleksi 8 komponen antarmuka (UI) kustom berbasis GDI+ murni
+//               dengan double-buffering agar bebas kedipan (flicker) & High-DPI.
+// DAFTAR ISI  :
+//   1. RoundedPanel  : Panel kartu bersudut membulat + border tipis 1px
+//   2. RoundedButton : Tombol 4 varian (Primary, Secondary, Danger, Accent)
+//   3. NavButton     : Tombol navigasi sidebar dengan indikator halaman aktif
+//   4. TabButton     : Tombol tab bergaya garis bawah (strip tab UC_MenuUtama)
+//   5. InputBox      : Wrapper TextBox bersudut membulat + placeholder single/multiline
+//   6. InputCombo    : Wrapper ComboBox DropDownList bersudut membulat
+//   7. StatCard      : Kartu metrik 3 baris (judul, angka besar, keterangan)
+//   8. SlimProgress  : Progress bar tipis berbentuk pil (nilai 0–100)
+// TERKAIT     : Theme.cs, Form1.Designer.cs, FormBuku.cs, seluruh UC_*.Designer.cs
+// ============================================================================
+
 using System.ComponentModel;
 using System.Diagnostics.CodeAnalysis;
 using System.Drawing.Drawing2D;
 
 namespace AppPerpustakaan
 {
+    // ==================== 1. ROUNDED PANEL (KARTU DASAR) ====================
+
     /// <summary>Panel kartu bersudut membulat dengan garis tepi tipis (1px).</summary>
     public class RoundedPanel : Panel
     {
@@ -13,6 +31,7 @@ namespace AppPerpustakaan
 
         public RoundedPanel()
         {
+            // Aktifkan double-buffering dan gambar ulang saat resize agar bebas flicker
             SetStyle(ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint |
                      ControlStyles.OptimizedDoubleBuffer | ControlStyles.ResizeRedraw, true);
             base.BackColor = _fill;
@@ -43,6 +62,7 @@ namespace AppPerpustakaan
             set { _fill = value; base.BackColor = value; Invalidate(); }
         }
 
+        /// <summary>Menggambar latar belakang membulat dan garis tepi memakai GDI+ AntiAlias.</summary>
         protected override void OnPaintBackground(PaintEventArgs e)
         {
             var g = e.Graphics;
@@ -61,9 +81,12 @@ namespace AppPerpustakaan
         }
     }
 
+    // ==================== 2. ROUNDED BUTTON (TOMBOL AKSI) ====================
+
+    /// <summary>Varian tampilan visual tombol pada RoundedButton.</summary>
     public enum ButtonVariant { Primary, Secondary, Danger, Accent }
 
-    /// <summary>Tombol bersudut membulat dengan efek hover.</summary>
+    /// <summary>Tombol bersudut membulat dengan efek hover, tekan (mouse-down), dan status nonaktif.</summary>
     public class RoundedButton : Button
     {
         private bool _hover;
@@ -97,12 +120,14 @@ namespace AppPerpustakaan
             set { _radius = value; Invalidate(); }
         }
 
+        // Lacak state mouse dan trigger gambar ulang
         protected override void OnMouseEnter(EventArgs e) { _hover = true; Invalidate(); base.OnMouseEnter(e); }
         protected override void OnMouseLeave(EventArgs e) { _hover = false; _down = false; Invalidate(); base.OnMouseLeave(e); }
         protected override void OnMouseDown(MouseEventArgs e) { _down = true; Invalidate(); base.OnMouseDown(e); }
         protected override void OnMouseUp(MouseEventArgs e) { _down = false; Invalidate(); base.OnMouseUp(e); }
         protected override void OnEnabledChanged(EventArgs e) { Invalidate(); base.OnEnabledChanged(e); }
 
+        /// <summary>Merender warna latar, border, dan teks tombol sesuai varian serta state interaksi.</summary>
         protected override void OnPaint(PaintEventArgs e)
         {
             var g = e.Graphics;
@@ -139,7 +164,9 @@ namespace AppPerpustakaan
         }
     }
 
-    /// <summary>Tombol navigasi sidebar dengan penanda menu aktif.</summary>
+    // ==================== 3. NAV BUTTON (NAVIGASI SIDEBAR) ====================
+
+    /// <summary>Tombol navigasi sidebar di Form1 dengan pil hijau Primary sebagai penanda menu aktif.</summary>
     public class NavButton : Button
     {
         private bool _hover;
@@ -157,6 +184,7 @@ namespace AppPerpustakaan
             UseVisualStyleBackColor = false;
         }
 
+        /// <summary>Menandai apakah menu sidebar ini sedang aktif ditampilkan.</summary>
         public bool Active
         {
             get => _active;
@@ -194,7 +222,9 @@ namespace AppPerpustakaan
         }
     }
 
-    /// <summary>Tombol tab bergaya garis bawah (dipakai untuk strip tab di Menu Utama).</summary>
+    // ==================== 4. TAB BUTTON (STRIP TAB MENU UTAMA) ====================
+
+    /// <summary>Tombol tab bergaya garis bawah (dipakai sebagai pengganti header TabControl di UC_MenuUtama).</summary>
     public class TabButton : Button
     {
         private bool _hover;
@@ -211,6 +241,7 @@ namespace AppPerpustakaan
             UseVisualStyleBackColor = false;
         }
 
+        /// <summary>Jika true, menampilkan teks warna Primary dan garis indikator bawah setebal 3px.</summary>
         public bool Selected
         {
             get => _selected;
@@ -237,9 +268,15 @@ namespace AppPerpustakaan
         }
     }
 
-    /// <summary>Kotak input teks bersudut membulat (mendukung placeholder satu/banyak baris).</summary>
+    // ==================== 5. INPUT BOX (TEXTBOX WRAPPER + PLACEHOLDER) ====================
+
+    /// <summary>
+    /// Kotak input teks bersudut membulat (pola Wrapper di atas TextBox standar).
+    /// Menggunakan Label overlay _hint agar placeholder bekerja di mode satu baris maupun Multiline.
+    /// </summary>
     public class InputBox : RoundedPanel
     {
+        /// <summary>Akses langsung ke TextBox internal untuk mendaftarkan event (TextChanged, KeyDown, KeyPress, dll.).</summary>
         public TextBox Inner { get; }
         private readonly Label _hint;
 
@@ -268,8 +305,10 @@ namespace AppPerpustakaan
             _hint.BringToFront();
             Height = 40;
 
+            // Klik area kotak atau teks placeholder langsung memfokuskan TextBox internal
             _hint.Click += (s, e) => Inner.Focus();
             Click += (s, e) => Inner.Focus();
+            // Ubah warna border saat fokus untuk umpan balik visual
             Inner.Enter += (s, e) => { BorderColor = Theme.Primary; };
             Inner.Leave += (s, e) => { BorderColor = Theme.Border; };
             Inner.TextChanged += (s, e) => UpdateHint();
@@ -323,6 +362,7 @@ namespace AppPerpustakaan
         public void Clear() => Inner.Clear();
         public void FocusInput() => Inner.Focus();
 
+        /// <summary>Menampilkan teks placeholder hanya saat kotak teks masih kosong.</summary>
         private void UpdateHint()
         {
             _hint.Visible = _hint.Text.Length > 0 && Inner.Text.Length == 0;
@@ -340,6 +380,7 @@ namespace AppPerpustakaan
             LayoutInner();
         }
 
+        /// <summary>Menyelaraskan posisi dan padding TextBox internal serta label placeholder di dalam RoundedPanel.</summary>
         private void LayoutInner()
         {
             if (Inner is null || _hint is null) return;
@@ -360,9 +401,12 @@ namespace AppPerpustakaan
         }
     }
 
-    /// <summary>Kotak pilihan (dropdown) bersudut membulat.</summary>
+    // ==================== 6. INPUT COMBO (COMBOBOX WRAPPER) ====================
+
+    /// <summary>Kotak pilihan (dropdown DropDownList) bersudut membulat agar serasi dengan InputBox.</summary>
     public class InputCombo : RoundedPanel
     {
+        /// <summary>Akses ke ComboBox internal untuk event SelectedIndexChanged dan pencarian FindStringExact.</summary>
         public ComboBox Inner { get; }
 
         public InputCombo()
@@ -419,7 +463,9 @@ namespace AppPerpustakaan
         }
     }
 
-    /// <summary>Kartu ringkasan angka (judul, nilai besar, keterangan).</summary>
+    // ==================== 7. STAT CARD (KARTU METRIK DASHBOARD) ====================
+
+    /// <summary>Kartu ringkasan angka 3 lapis (judul kapital, nilai angka besar, keterangan bawah) di UC_Dashbord.</summary>
     public class StatCard : RoundedPanel
     {
         private string _title = "";
@@ -446,7 +492,9 @@ namespace AppPerpustakaan
         }
     }
 
-    /// <summary>Progress bar tipis berujung membulat.</summary>
+    // ==================== 8. SLIM PROGRESS (PROGRESS BAR PIL) ====================
+
+    /// <summary>Progress bar tipis berujung membulat (dipakai di kartu target Sidebar Form1 dan UC_Target).</summary>
     public class SlimProgress : Control
     {
         private int _value;
@@ -461,6 +509,7 @@ namespace AppPerpustakaan
             Height = 24;
         }
 
+        /// <summary>Nilai progres persentase (otomatis dibatasi pada rentang 0–100).</summary>
         [DefaultValue(0)]
         public int Value
         {

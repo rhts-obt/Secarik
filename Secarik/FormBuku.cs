@@ -1,16 +1,37 @@
+// ============================================================================
+// FILE        : FormBuku.cs
+// PERAN       : Dialog modal "Tambah Buku Baru" / "Ubah Data Buku".
+//               Dibangun 100% terprogram (tanpa .Designer.cs) dengan layout baris
+//               dinamis, dropzone drag-and-drop PDF, sticky footer, & validasi katalog.
+// DAFTAR ISI  :
+//   1. Field & Konstruktor     : Mode Tambah (edit == null) vs Mode Edit (edit != null)
+//   2. Pembangun UI Terprogram : BuildUi(), BuildDropZone(), SectionHeader(),
+//                                Field(), AddRow(), RelayoutRows()
+//   3. Inisialisasi Data Awal  : IsiDataAwal() (isi dropdown kategori & field mode edit)
+//   4. Penanganan File PDF     : OnDragEnterPdf(), OnDragDropPdf(), PilihFile(),
+//                                AturFile() (validasi & auto-judul), TampilkanInfoFile()
+//   5. Validasi & Simpan DB    : Simpan(), Peringatan()
+// TERKAIT     : Models.cs (Ebook), DatabaseHelper.cs, Theme.cs, CustomControls.cs,
+//               dipanggil secara modal dari UC_Dashbord.cs & UC_Koleksi.cs
+// ============================================================================
+
 namespace AppPerpustakaan
 {
     /// <summary>
-    /// Dialog "Tambah / Ubah Buku": unggah PDF + metadata katalog (judul, penulis, kategori, status, tag, sinopsis).
+    /// Dialog modal "Tambah / Ubah Buku": unggah PDF + metadata katalog (judul, penulis, kategori, status, tag, sinopsis).
     /// </summary>
     public class FormBuku : Form
     {
+        // ==================== 1. FIELD & KONSTRUKTOR ====================
+
+        // Jika null = mode Tambah Buku baru; jika berisi objek Ebook = mode Ubah Data Buku
         private readonly Ebook? _edit;
         private string _filePath = "";
 
         private readonly Panel pnlScroll = new() { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Theme.Canvas };
         private readonly Panel pnlBawah = new() { Dock = DockStyle.Bottom, BackColor = Theme.Sidebar };
 
+        // Komponen input formulir
         private RoundedPanel dropZone = null!;
         private Label lblDropText = null!;
         private Label lblFileInfo = null!;
@@ -27,8 +48,10 @@ namespace AppPerpustakaan
         private InputCombo cmbKategori = null!;
         private readonly List<RadioButton> rbStatus = new();
 
+        // Daftar baris kontrol untuk mesin tata letak dinamis (RelayoutRows)
         private readonly List<(Control[] Items, int Height)> _rows = new();
 
+        /// <summary>Membuka dialog dalam mode Tambah (edit = null) atau mode Ubah (edit != null).</summary>
         public FormBuku(Ebook? edit = null)
         {
             _edit = edit;
@@ -43,6 +66,8 @@ namespace AppPerpustakaan
             ShowInTaskbar = false;
             ClientSize = new Size(Theme.S(this, 720), Theme.S(this, 780));
             MinimumSize = new Size(Theme.S(this, 620), Theme.S(this, 560));
+
+            // Izinkan drag-and-drop file PDF langsung ke jendela dialog
             AllowDrop = true;
             DragEnter += OnDragEnterPdf;
             DragDrop += OnDragDropPdf;
@@ -50,15 +75,17 @@ namespace AppPerpustakaan
             BuildUi();
             IsiDataAwal();
 
+            // Hitung ulang posisi seluruh baris kontrol saat dialog tampil atau di-resize
             pnlScroll.Resize += (s, e) => RelayoutRows();
             Shown += (s, e) => RelayoutRows();
         }
 
-        // ============================ UI ============================
+        // ==================== 2. PEMBANGUN UI TERPROGRAM ====================
 
+        /// <summary>Merakit seluruh struktur antarmuka: sticky footer bawah dan 4 seksi formulir di pnlScroll.</summary>
         private void BuildUi()
         {
-            // --- Bilah tombol bawah ---
+            // --- Bilah tombol bawah (sticky footer) ---
             pnlBawah.Height = Theme.S(this, 68);
             pnlBawah.Paint += (s, e) =>
             {
@@ -90,12 +117,12 @@ namespace AppPerpustakaan
                 btnSimpan.Location = new Point(pnlBawah.Width - pad - btnSimpan.Width, top);
                 btnBatal.Location = new Point(btnSimpan.Left - gap - btnBatal.Width, top);
             };
-            CancelButton = btnBatal;
+            CancelButton = btnBatal; // Tombol Esc otomatis menutup dialog
 
             Controls.Add(pnlScroll);
             Controls.Add(pnlBawah);
 
-            // --- Bagian 1: Berkas ---
+            // --- Bagian 1: Berkas & Dokumen PDF ---
             AddRow(38, SectionHeader("1", "Berkas & Dokumen Buku"));
             BuildDropZone();
             AddRow(124, dropZone);
@@ -109,7 +136,7 @@ namespace AppPerpustakaan
             };
             AddRow(28, lblFileInfo);
 
-            // --- Bagian 2: Informasi dasar ---
+            // --- Bagian 2: Informasi Dasar Buku ---
             AddRow(38, SectionHeader("2", "Informasi Dasar Buku"));
             txtJudul = new InputBox { PlaceholderText = "Contoh: Clean Code: A Handbook of Agile Software Craftsmanship" };
             AddRow(72, Field("Judul Lengkap Buku", txtJudul, true));
@@ -122,7 +149,7 @@ namespace AppPerpustakaan
             cmbKategori = new InputCombo();
             AddRow(72, Field("Nomor ISBN", txtIsbn), Field("Kategori", cmbKategori));
 
-            // --- Bagian 3: Klasifikasi & status ---
+            // --- Bagian 3: Klasifikasi & Status Bacaan ---
             AddRow(38, SectionHeader("3", "Klasifikasi & Status Bacaan"));
             var flowStatus = new FlowLayoutPanel { BackColor = Theme.Canvas, WrapContents = true };
             foreach (var st in Theme.StatusBaca)
@@ -144,7 +171,7 @@ namespace AppPerpustakaan
             txtTags = new InputBox { PlaceholderText = "#arsitektur, #riset, #referensi (pisahkan dengan koma)" };
             AddRow(72, Field("Label / Tag Topik", txtTags));
 
-            // --- Bagian 4: Sinopsis ---
+            // --- Bagian 4: Sinopsis & Catatan Awal ---
             AddRow(38, SectionHeader("4", "Sinopsis & Catatan Awal"));
             txtSinopsis = new InputBox
             {
@@ -154,6 +181,7 @@ namespace AppPerpustakaan
             AddRow(150, Field("Ringkasan / Sinopsis", txtSinopsis));
         }
 
+        /// <summary>Membuat area dropzone untuk tarik-lepas (drag &amp; drop) atau klik memilih berkas PDF lokal.</summary>
         private void BuildDropZone()
         {
             dropZone = new RoundedPanel
@@ -190,6 +218,7 @@ namespace AppPerpustakaan
                 btnJelajah.Top = dropZone.Height - btnJelajah.Height - Theme.S(this, 14);
             };
 
+            // Karena WinForms tidak memiliki event bubbling otomatis, daftarkan Drag & Click di panel maupun label
             foreach (Control c in new Control[] { dropZone, lblDropText })
             {
                 c.DragEnter += OnDragEnterPdf;
@@ -199,6 +228,7 @@ namespace AppPerpustakaan
             lblDropText.Click += (s, e) => PilihFile();
         }
 
+        /// <summary>Membuat judul bernomor untuk pemisah setiap seksi formulir.</summary>
         private Control SectionHeader(string nomor, string judul)
         {
             return new Label
@@ -211,6 +241,7 @@ namespace AppPerpustakaan
             };
         }
 
+        /// <summary>Membungkus label + kontrol input menjadi satu field lengkap (menambah tanda '*' bila wajib).</summary>
         private Control Field(string label, Control input, bool wajib = false)
         {
             var panel = new Panel { BackColor = Theme.Canvas };
@@ -230,12 +261,14 @@ namespace AppPerpustakaan
             return panel;
         }
 
+        /// <summary>Mendaftarkan satu baris (1 atau 2 kolom sejajar) ke daftar tata letak pnlScroll.</summary>
         private void AddRow(int height, params Control[] items)
         {
             foreach (var c in items) pnlScroll.Controls.Add(c);
             _rows.Add((items, Theme.S(this, height)));
         }
 
+        /// <summary>Menghitung ulang posisi X, Y, dan lebar tiap baris secara responsif mengikuti lebar pnlScroll.</summary>
         private void RelayoutRows()
         {
             int pad = Theme.S(this, 24);
@@ -258,11 +291,12 @@ namespace AppPerpustakaan
             pnlScroll.AutoScrollMinSize = new Size(0, total + pad);
         }
 
-        // ============================ Data ============================
+        // ==================== 3. INISIALISASI DATA AWAL ====================
 
+        /// <summary>Mengisi dropdown kategori dari tabel Categories dan memuat data lama jika sedang dalam mode Edit.</summary>
         private void IsiDataAwal()
         {
-            // Kategori dari tabel Categories
+            // Muat daftar kategori dari tabel Categories
             cmbKategori.Items.Add("— Tanpa Kategori —");
             try
             {
@@ -272,10 +306,12 @@ namespace AppPerpustakaan
             catch { /* abaikan, dropdown tetap berisi opsi kosong */ }
             cmbKategori.SelectedIndex = 0;
 
+            // Status default untuk buku baru: "Belum Dibaca"
             rbStatus[0].Checked = true;
 
             if (_edit == null) return;
 
+            // Mode Edit: isi seluruh field dengan metadata buku yang dipilih
             _filePath = _edit.FilePath;
             TampilkanInfoFile();
             txtJudul.Text = _edit.Judul;
@@ -286,6 +322,7 @@ namespace AppPerpustakaan
             txtTags.Text = _edit.Tags;
             txtSinopsis.Text = _edit.Sinopsis;
 
+            // Jika kategori lama buku sudah dihapus dari master Categories, tetap tampilkan agar tidak hilang
             if (!string.IsNullOrWhiteSpace(_edit.Kategori))
             {
                 int idx = cmbKategori.Inner.FindStringExact(_edit.Kategori);
@@ -296,6 +333,9 @@ namespace AppPerpustakaan
             if (!rbStatus.Any(r => r.Checked)) rbStatus[0].Checked = true;
         }
 
+        // ==================== 4. PENANGANAN FILE PDF (DRAG-DROP & BROWSE) ====================
+
+        /// <summary>Menampilkan kursor salin (Copy) hanya jika berkas yang diseret berformat .pdf.</summary>
         private void OnDragEnterPdf(object? sender, DragEventArgs e)
         {
             if (e.Data?.GetDataPresent(DataFormats.FileDrop) == true &&
@@ -306,12 +346,14 @@ namespace AppPerpustakaan
                 e.Effect = DragDropEffects.None;
         }
 
+        /// <summary>Menerima berkas pertama yang dijatuhkan ke jendela/dropzone dan meneruskannya ke AturFile().</summary>
         private void OnDragDropPdf(object? sender, DragEventArgs e)
         {
             if (e.Data?.GetData(DataFormats.FileDrop) is string[] files && files.Length > 0)
                 AturFile(files[0]);
         }
 
+        /// <summary>Membuka OpenFileDialog Windows dengan filter khusus file PDF.</summary>
         private void PilihFile()
         {
             using var dlg = new OpenFileDialog
@@ -323,6 +365,10 @@ namespace AppPerpustakaan
                 AturFile(dlg.FileName);
         }
 
+        /// <summary>
+        /// Memvalidasi ekstensi &amp; keberadaan berkas PDF, menyimpan path, memperbarui label info,
+        /// serta mengisi otomatis judul dari nama berkas (mengganti '_' ke spasi) jika kotak judul masih kosong.
+        /// </summary>
         private void AturFile(string path)
         {
             if (!path.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase) || !File.Exists(path))
@@ -334,10 +380,12 @@ namespace AppPerpustakaan
             _filePath = path;
             TampilkanInfoFile();
 
+            // Auto-judul non-destruktif: tidak menimpa judul jika pengguna sudah mengetiknya
             if (string.IsNullOrWhiteSpace(txtJudul.Text))
                 txtJudul.Text = Path.GetFileNameWithoutExtension(path).Replace('_', ' ').Trim();
         }
 
+        /// <summary>Menampilkan nama file PDF beserta ukurannya (dalam MiB), atau peringatan jika file sudah hilang/pindah.</summary>
         private void TampilkanInfoFile()
         {
             if (string.IsNullOrEmpty(_filePath)) return;
@@ -350,11 +398,18 @@ namespace AppPerpustakaan
             lblFileInfo.ForeColor = Theme.Primary;
         }
 
+        // ==================== 5. VALIDASI INPUT & SIMPAN KE DATABASE ====================
+
+        /// <summary>
+        /// Memvalidasi field wajib (PDF, Judul, Penulis) dan rentang Tahun Terbit (1000 s.d. tahun depan),
+        /// lalu memanggil AddBook atau UpdateBook di DatabaseHelper dan menutup dialog dengan DialogResult.OK.
+        /// </summary>
         private void Simpan()
         {
             string judul = txtJudul.Text.Trim();
             string penulis = txtPenulis.Text.Trim();
 
+            // Guard clauses berurutan untuk kelengkapan data wajib
             if (string.IsNullOrEmpty(_filePath))
             {
                 Peringatan("Pilih file PDF buku terlebih dahulu.");
@@ -373,6 +428,7 @@ namespace AppPerpustakaan
                 return;
             }
 
+            // Validasi tahun terbit opsional (mendukung buku klasik hingga edisi pre-release tahun depan)
             int? tahun = null;
             if (!string.IsNullOrWhiteSpace(txtTahun.Text))
             {
@@ -385,6 +441,7 @@ namespace AppPerpustakaan
                 tahun = t;
             }
 
+            // Susun objek Ebook (pakai objek lama bila sedang mode Edit)
             var b = _edit ?? new Ebook();
             b.Judul = judul;
             b.Penulis = penulis;

@@ -1,3 +1,16 @@
+// ============================================================================
+// FILE        : UC_Setting.cs
+// PERAN       : Halaman Pengaturan — kelola daftar kategori buku (tambah/hapus)
+//               serta informasi path & tombol buka folder database SQLite lokal.
+// DESAIN UI   : UC_Setting.Designer.cs
+// DAFTAR ISI  :
+//   1. Konstruktor         : Tampilkan DbPath, shortcut Enter (tambah) & Delete (hapus)
+//   2. MuatUlang()         : Muat daftar objek Category beserta jumlah bukunya ke ListBox
+//   3. Kelola Kategori     : btnTambahTag_Click(), btnHapusTag_Click()
+//   4. Integrasi Explorer  : btnBukaFolderDb_Click() (buka %LocalAppData%\Secarik)
+// TERKAIT     : DatabaseHelper.cs, Models.cs (Category), dipanggil dari Form1.cs
+// ============================================================================
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -11,8 +24,11 @@ using System.Windows.Forms;
 
 namespace AppPerpustakaan
 {
+    /// <summary>Halaman pengaturan master kategori buku dan lokasi berkas basis data SQLite.</summary>
     public partial class UC_Setting : UserControl
     {
+        // ==================== 1. KONSTRUKTOR & SHORTCUT KEYBOARD ====================
+
         public UC_Setting()
         {
             InitializeComponent();
@@ -21,6 +37,7 @@ namespace AppPerpustakaan
             txtDbPath.Inner.BackColor = Theme.Canvas;
             txtDbPath.Text = DatabaseHelper.DbPath;
 
+            // Pintasan Enter untuk menambah kategori dan Delete untuk menghapus kategori terpilih
             textnamaTag.Inner.KeyDown += (s, e) =>
             {
                 if (e.KeyCode == Keys.Enter)
@@ -39,6 +56,9 @@ namespace AppPerpustakaan
             MuatUlang();
         }
 
+        // ==================== 2. PEMUATAN DAFTAR KATEGORI ====================
+
+        /// <summary>Memuat ulang daftar objek Category ke ListBox (memakai Category.ToString() untuk tampilan).</summary>
         public void MuatUlang()
         {
             if (Theme.IsDesignMode) return;
@@ -55,6 +75,9 @@ namespace AppPerpustakaan
             }
         }
 
+        // ==================== 3. KELOLA KATEGORI (TAMBAH & HAPUS) ====================
+
+        /// <summary>Menambahkan kategori baru ke tabel Categories (menolak nama kosong atau duplikat case-insensitive).</summary>
         private void btnTambahTag_Click(object? sender, EventArgs e)
         {
             string nama = textnamaTag.Text.Trim();
@@ -87,6 +110,10 @@ namespace AppPerpustakaan
             MuatUlang();
         }
 
+        /// <summary>
+        /// Menghapus kategori terpilih setelah konfirmasi (menampilkan jumlah buku terdampak);
+        /// buku tidak ikut terhapus, hanya kolom kategorinya direset menjadi kosong.
+        /// </summary>
         private void btnHapusTag_Click(object? sender, EventArgs e)
         {
             if (lstDaftarTag.SelectedItem is not Category kat)
@@ -110,6 +137,9 @@ namespace AppPerpustakaan
             }
         }
 
+        // ==================== 4. INTEGRASI FILE EXPLORER WINDOWS ====================
+
+        /// <summary>Membuka folder penyimpanan perpustakaan.db di Windows File Explorer (UseShellExecute = true wajib di .NET 8).</summary>
         private void btnBukaFolderDb_Click(object? sender, EventArgs e)
         {
             try

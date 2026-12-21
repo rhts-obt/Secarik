@@ -1,3 +1,21 @@
+// ============================================================================
+// FILE        : DatabaseHelper.cs
+// PERAN       : Lapisan akses data (DAL) SQLite menggunakan Micro-ORM Dapper.
+//               Menangani pembuatan skema 6 tabel, seluruh operasi CRUD,
+//               statistik bacaan, target tahunan, dan pembangunan Knowledge Graph.
+// LOKASI DB   : %LocalAppData%\Secarik\perpustakaan.db
+// DAFTAR ISI  :
+//   1. Konfigurasi Path, Koneksi & Inisialisasi Skema (6 Tabel + Seed Kategori)
+//   2. Operasi EBOOKS         : GetBooks, GetBook, GetBookItems, AddBook,
+//                               UpdateBook, UpdateBookStatus, DeleteBook
+//   3. Operasi NOTES          : GetNotes, AddNote, UpdateNote, DeleteNote
+//   4. Operasi CATEGORIES     : GetCategories, AddCategory, DeleteCategory
+//   5. Operasi TARGET MEMBACA : GetTarget, SetTarget, CountFinishedInYear, GetFinishedBooks
+//   6. RINGKASAN & STATISTIK  : GetRingkasan, GetStatistik
+//   7. KNOWLEDGE GRAPH        : RebuildGraph (Transaksi ACID), GetGraph
+// TERKAIT     : Models.cs, Program.cs, Form1.cs, FormBuku.cs, seluruh UC_*.cs
+// ============================================================================
+
 using System.Data;
 using System.Text;
 using Microsoft.Data.Sqlite;
@@ -5,8 +23,18 @@ using Dapper;
 
 namespace AppPerpustakaan
 {
+    /// <summary>
+    /// Kelas statis pengelola seluruh operasi database lokal SQLite.
+    /// Setiap metode mutasi (Insert/Update/Delete) otomatis memicu AppEvents.RaiseDataChanged().
+    /// </summary>
     public class DatabaseHelper
     {
+        // ==================== 1. PATH, KONEKSI & INISIALISASI SKEMA ====================
+
+        /// <summary>
+        /// Folder penyimpanan data aplikasi di %LocalAppData%\Secarik.
+        /// Otomatis memindahkan data dari folder lama "PustakaKu" jika ditemukan (backward-compatible).
+        /// </summary>
         public static string DbFolder
         {
             get
@@ -21,11 +49,16 @@ namespace AppPerpustakaan
             }
         }
 
+        /// <summary>Path lengkap menuju file database SQLite (perpustakaan.db).</summary>
         public static string DbPath => Path.Combine(DbFolder, "perpustakaan.db");
 
         private static string connectionString => $"Data Source={DbPath}";
 
-        /// <summary>Membuka koneksi SQLite dengan foreign key aktif (agar ON DELETE CASCADE berfungsi).</summary>
+        /// <summary>
+        /// Membuka koneksi SQLite baru dengan PRAGMA foreign_keys = ON.
+        /// Wajib diaktifkan di tiap koneksi karena SQLite mematikan FK secara default,
+        /// agar ON DELETE CASCADE pada Notes dan Edges benar-benar berjalan.
+        /// </summary>
         public static SqliteConnection OpenConnection()
         {
             var conn = new SqliteConnection(connectionString);
@@ -34,15 +67,21 @@ namespace AppPerpustakaan
             return conn;
         }
 
+        /// <summary>Mengembalikan waktu saat ini dalam format ISO-8601 agar dapat diurutkan secara alfabetis.</summary>
         private static string Now() => DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss");
 
+        /// <summary>
+        /// Membuat folder penyimpanan, 6 tabel utama (secara idempotent dengan IF NOT EXISTS),
+        /// serta mengisi 7 kategori bawaan bila tabel Categories masih kosong.
+        /// Dipanggil sekali saat startup di Program.cs.
+        /// </summary>
         public static void InitializeDatabase()
         {
             Directory.CreateDirectory(DbFolder);
 
             using (IDbConnection db = OpenConnection())
             {
-                // 1. Tabel Ebooks (metadata buku + path PDF)
+                // 1. Tabel Ebooks: metadata katalog buku + lokasi path file PDF
                 string createEbooks = @"
                     CREATE TABLE IF NOT EXISTS Ebooks (
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -60,7 +99,7 @@ namespace AppPerpustakaan
                         TanggalSelesai TEXT
                     );";
 
-                // 2. Tabel Notes (Catatan terikat ke ID buku)
+                // 2. Tabel Notes: catatan bacaan yang terikat ke Ebooks.Id (hapus buku = hapus catatan)
                 string createNotes = @"
                     CREATE TABLE IF NOT EXISTS Notes (
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -71,21 +110,21 @@ namespace AppPerpustakaan
                         FOREIGN KEY (EbookId) REFERENCES Ebooks(Id) ON DELETE CASCADE
                     );";
 
-                // 3. Tabel Categories (daftar kategori buku, dikelola di Pengaturan)
+                // 3. Tabel Categories: daftar kategori referensi (unik tanpa membedakan huruf besar/kecil)
                 string createCategories = @"
                     CREATE TABLE IF NOT EXISTS Categories (
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
                         NamaKategori TEXT NOT NULL UNIQUE COLLATE NOCASE
                     );";
 
-                // 4. Tabel Settings (pasangan nama-nilai, mis. target membaca per tahun)
+                // 4. Tabel Settings: key-value store untuk konfigurasi persisten (mis. TargetBuku_2026)
                 string createSettings = @"
                     CREATE TABLE IF NOT EXISTS Settings (
                         Nama TEXT PRIMARY KEY,
                         Nilai TEXT
                     );";
 
-                // 5. Tabel Nodes (Titik Visual Grafik)
+                // 5. Tabel Nodes: tabel turunan simpul Knowledge Graph (buku/penulis/kategori/catatan)
                 string createNodes = @"
                     CREATE TABLE IF NOT EXISTS Nodes (
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -93,7 +132,7 @@ namespace AppPerpustakaan
                         Tipe TEXT NOT NULL DEFAULT 'buku'
                     );";
 
-                // 6. Tabel Edges (Garis Relasi Grafik)
+                // 6. Tabel Edges: garis relasi antar simpul Knowledge Graph
                 string createEdges = @"
                     CREATE TABLE IF NOT EXISTS Edges (
                         Id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -103,7 +142,7 @@ namespace AppPerpustakaan
                         FOREIGN KEY (TargetNodeId) REFERENCES Nodes(Id) ON DELETE CASCADE
                     );";
 
-                // Eksekusi pembuatan tabel
+                // Eksekusi pembuatan seluruh tabel
                 db.Execute(createEbooks);
                 db.Execute(createNotes);
                 db.Execute(createCategories);
@@ -111,7 +150,7 @@ namespace AppPerpustakaan
                 db.Execute(createNodes);
                 db.Execute(createEdges);
 
-                // Kategori bawaan jika masih kosong
+                // Seeding kategori bawaan hanya saat tabel Categories masih kosong
                 if (db.ExecuteScalar<int>("SELECT COUNT(*) FROM Categories") == 0)
                 {
                     foreach (var nama in new[] { "Umum", "Fiksi", "Sains & Teknologi", "Sejarah", "Pendidikan", "Bisnis & Manajemen", "Filsafat" })
@@ -120,10 +159,16 @@ namespace AppPerpustakaan
             }
         }
 
-        // ===================== EBOOKS =====================
+        // ==================== 2. OPERASI EBOOKS (CRUD & PENCARIAN) ====================
 
+        /// <summary>
+        /// Mengambil daftar buku dengan filter opsional (kata kunci 5 kolom, kategori, status) dan batas jumlah.
+        /// Menggunakan parameter Dapper untuk mencegah SQL Injection.
+        /// Dipakai oleh UC_Dashbord (limit 8), UC_Koleksi, dan GetStatistik.
+        /// </summary>
         public static List<Ebook> GetBooks(string? cari = null, string? kategori = null, string? status = null, int? limit = null)
         {
+            // Pola WHERE 1=1 memudahkan penambahan klausa AND secara dinamis
             var sql = new StringBuilder("SELECT * FROM Ebooks WHERE 1=1");
             var p = new DynamicParameters();
 
@@ -149,21 +194,28 @@ namespace AppPerpustakaan
             return db.Query<Ebook>(sql.ToString(), p).ToList();
         }
 
+        /// <summary>Mengambil satu data buku lengkap berdasarkan Id (dipakai saat edit atau membuka PDF).</summary>
         public static Ebook? GetBook(int id)
         {
             using var db = OpenConnection();
             return db.QueryFirstOrDefault<Ebook>("SELECT * FROM Ebooks WHERE Id = @id", new { id });
         }
 
+        /// <summary>Mengambil proyeksi ringan (Id, Judul, Kategori) terurut abjad untuk dropdown pilihan buku di UC_Catatan.</summary>
         public static List<BookItem> GetBookItems()
         {
             using var db = OpenConnection();
             return db.Query<BookItem>("SELECT Id, Judul, Kategori FROM Ebooks ORDER BY Judul COLLATE NOCASE").ToList();
         }
 
+        /// <summary>
+        /// Menambahkan buku baru ke tabel Ebooks, mengembalikan Id autoincrement yang baru dibuat,
+        /// lalu memicu AppEvents.DataChanged. Dipanggil dari FormBuku.
+        /// </summary>
         public static int AddBook(Ebook b)
         {
             b.TanggalDitambahkan = Now();
+            // Jika langsung ditandai "Selesai", isi TanggalSelesai sesuai waktu ditambahkan
             b.TanggalSelesai = b.StatusBaca == "Selesai" ? b.TanggalDitambahkan : null;
             const string sql = @"
                 INSERT INTO Ebooks (Judul, Penulis, TahunTerbit, Penerbit, ISBN, Kategori, StatusBaca, Tags, Sinopsis, FilePath, TanggalDitambahkan, TanggalSelesai)
@@ -179,6 +231,11 @@ namespace AppPerpustakaan
             return id;
         }
 
+        /// <summary>
+        /// Memperbarui seluruh metadata buku.
+        /// Menjaga integritas TanggalSelesai dengan COALESCE: tetap mempertahankan tanggal lama bila status masih "Selesai",
+        /// mengisi tanggal sekarang jika baru menjadi "Selesai", atau mereset ke NULL jika status lain.
+        /// </summary>
         public static void UpdateBook(Ebook b)
         {
             const string sql = @"
@@ -199,6 +256,10 @@ namespace AppPerpustakaan
             AppEvents.RaiseDataChanged();
         }
 
+        /// <summary>
+        /// Memperbarui status baca buku secara cepat (via menu klik kanan/Ubah Status atau otomatis saat PDF dibuka).
+        /// Memelihara TanggalSelesai dengan logika CASE WHEN + COALESCE yang sama seperti UpdateBook.
+        /// </summary>
         public static void UpdateBookStatus(int id, string status)
         {
             using (var db = OpenConnection())
@@ -210,6 +271,7 @@ namespace AppPerpustakaan
             AppEvents.RaiseDataChanged();
         }
 
+        /// <summary>Menghapus buku berdasarkan Id; seluruh catatan terkait di tabel Notes otomatis terhapus (ON DELETE CASCADE).</summary>
         public static void DeleteBook(int id)
         {
             using (var db = OpenConnection())
@@ -219,8 +281,9 @@ namespace AppPerpustakaan
             AppEvents.RaiseDataChanged();
         }
 
-        // ===================== NOTES =====================
+        // ==================== 3. OPERASI NOTES (CATATAN MEMBACA) ====================
 
+        /// <summary>Mengambil seluruh catatan terbaru dilengkapi JudulBuku &amp; Kategori lewat INNER JOIN ke Ebooks.</summary>
         public static List<Note> GetNotes()
         {
             using var db = OpenConnection();
@@ -230,6 +293,7 @@ namespace AppPerpustakaan
                 ORDER BY n.Id DESC").ToList();
         }
 
+        /// <summary>Menyimpan catatan baru yang terikat pada satu buku (EbookId).</summary>
         public static void AddNote(Note n)
         {
             using (var db = OpenConnection())
@@ -241,6 +305,7 @@ namespace AppPerpustakaan
             AppEvents.RaiseDataChanged();
         }
 
+        /// <summary>Memperbarui buku terkait, judul, dan isi catatan yang sudah ada.</summary>
         public static void UpdateNote(Note n)
         {
             using (var db = OpenConnection())
@@ -251,6 +316,7 @@ namespace AppPerpustakaan
             AppEvents.RaiseDataChanged();
         }
 
+        /// <summary>Menghapus satu catatan berdasarkan Id.</summary>
         public static void DeleteNote(int id)
         {
             using (var db = OpenConnection())
@@ -260,8 +326,9 @@ namespace AppPerpustakaan
             AppEvents.RaiseDataChanged();
         }
 
-        // ===================== CATEGORIES =====================
+        // ==================== 4. OPERASI CATEGORIES (KELOLA KATEGORI) ====================
 
+        /// <summary>Mengambil seluruh kategori terurut abjad beserta jumlah buku pada masing-masing kategori.</summary>
         public static List<Category> GetCategories()
         {
             using var db = OpenConnection();
@@ -271,7 +338,7 @@ namespace AppPerpustakaan
                 FROM Categories c ORDER BY c.NamaKategori COLLATE NOCASE").ToList();
         }
 
-        /// <summary>Menambah kategori. Mengembalikan false jika nama sudah ada.</summary>
+        /// <summary>Menambah kategori baru; mengembalikan false jika nama sudah ada (INSERT OR IGNORE).</summary>
         public static bool AddCategory(string nama)
         {
             int rows;
@@ -283,7 +350,7 @@ namespace AppPerpustakaan
             return rows > 0;
         }
 
-        /// <summary>Menghapus kategori; buku yang memakainya menjadi tanpa kategori.</summary>
+        /// <summary>Menghapus kategori tanpa menghapus bukunya; kolom Kategori pada buku terkait direset menjadi kosong.</summary>
         public static void DeleteCategory(int id)
         {
             using (var db = OpenConnection())
@@ -296,8 +363,9 @@ namespace AppPerpustakaan
             AppEvents.RaiseDataChanged();
         }
 
-        // ===================== TARGET MEMBACA =====================
+        // ==================== 5. OPERASI TARGET MEMBACA TAHUNAN ====================
 
+        /// <summary>Membaca target jumlah buku untuk tahun tertentu dari tabel Settings (0 jika belum diatur).</summary>
         public static int GetTarget(int year)
         {
             using var db = OpenConnection();
@@ -305,6 +373,7 @@ namespace AppPerpustakaan
             return int.TryParse(v, out var x) ? x : 0;
         }
 
+        /// <summary>Menyimpan atau memperbarui target baca tahunan menggunakan pola Upsert (INSERT OR REPLACE).</summary>
         public static void SetTarget(int year, int value)
         {
             using (var db = OpenConnection())
@@ -315,6 +384,7 @@ namespace AppPerpustakaan
             AppEvents.RaiseDataChanged();
         }
 
+        /// <summary>Menghitung jumlah buku berstatus "Selesai" pada tahun tertentu (ekstraksi 4 digit tahun ISO-8601).</summary>
         public static int CountFinishedInYear(int year)
         {
             using var db = OpenConnection();
@@ -322,6 +392,7 @@ namespace AppPerpustakaan
                 AND substr(COALESCE(TanggalSelesai, TanggalDitambahkan), 1, 4) = @y", new { y = year.ToString() });
         }
 
+        /// <summary>Mengambil daftar buku yang selesai dibaca pada tahun tertentu, diurutkan dari yang terbaru selesai.</summary>
         public static List<Ebook> GetFinishedBooks(int year)
         {
             using var db = OpenConnection();
@@ -330,8 +401,9 @@ namespace AppPerpustakaan
                 ORDER BY COALESCE(TanggalSelesai, TanggalDitambahkan) DESC", new { y = year.ToString() }).ToList();
         }
 
-        // ===================== RINGKASAN & STATISTIK =====================
+        // ==================== 6. RINGKASAN DASHBOARD & STATISTIK PERIODE ====================
 
+        /// <summary>Menghitung ringkasan jumlah buku per status baca dan total catatan dalam sekali agregasi GROUP BY.</summary>
         public static RingkasanData GetRingkasan()
         {
             var r = new RingkasanData();
@@ -351,6 +423,10 @@ namespace AppPerpustakaan
             return r;
         }
 
+        /// <summary>
+        /// Menyusun data statistik koleksi untuk halaman Grafik (UC_Grafik):
+        /// filter opsional mulai tanggal tertentu, distribusi status, buku per kategori, serta tren 12 bulan terakhir.
+        /// </summary>
         public static StatistikData GetStatistik(DateTime? dari)
         {
             var books = GetBooks();
@@ -371,11 +447,13 @@ namespace AppPerpustakaan
                 Catatan = notes.Count
             };
 
+            // Agregasi jumlah buku per kategori (diurutkan terbanyak di atas)
             s.PerKategori = books
                 .GroupBy(b => string.IsNullOrWhiteSpace(b.Kategori) ? "Tanpa Kategori" : b.Kategori)
                 .Select(g => new LabelCount { Label = g.Key, Jumlah = g.Count() })
                 .OrderByDescending(x => x.Jumlah).ToList();
 
+            // Agregasi tren aktivitas bulanan memakai SortedDictionary berkunci "yyyy-MM" agar terurut kronologis
             var bulan = new SortedDictionary<string, BulanCount>();
             BulanCount Get(string key)
             {
@@ -396,20 +474,26 @@ namespace AppPerpustakaan
             return s;
         }
 
-        // ===================== KNOWLEDGE GRAPH =====================
+        // ==================== 7. KNOWLEDGE GRAPH (TRANSFORMASI RELASIONAL KE GRAF) ====================
 
-        /// <summary>Membangun ulang tabel Nodes/Edges dari relasi Buku, Penulis, Kategori, dan Catatan.</summary>
+        /// <summary>
+        /// Membangun ulang tabel Nodes dan Edges dalam satu transaksi ACID
+        /// berdasarkan relasi Buku ↔ Penulis (multi-penulis dipisah koma/titik koma), Buku ↔ Kategori, dan Buku ↔ Catatan.
+        /// Dipanggil oleh UC_Grafik sebelum merender halaman HTML.
+        /// </summary>
         public static void RebuildGraph()
         {
             using var db = OpenConnection();
             using var tx = db.BeginTransaction();
 
+            // Bersihkan graf lama sebelum generasi ulang
             db.Execute("DELETE FROM Edges", transaction: tx);
             db.Execute("DELETE FROM Nodes", transaction: tx);
 
             var books = db.Query<Ebook>("SELECT * FROM Ebooks", transaction: tx).ToList();
             var notes = db.Query<Note>("SELECT Id, EbookId, JudulCatatan, IsiCatatan, TanggalDibuat FROM Notes", transaction: tx).ToList();
 
+            // Cache deduplikasi simpul O(1) dengan prefiks namespace ("b", "p", "k", "n")
             var map = new Dictionary<string, int>();
 
             int GetNode(string key, string label, string tipe)
@@ -425,6 +509,7 @@ namespace AppPerpustakaan
             void Link(int a, int b) =>
                 db.Execute("INSERT INTO Edges (SourceNodeId, TargetNodeId) VALUES (@a, @b)", new { a, b }, tx);
 
+            // Hubungkan tiap buku ke simpul penulis & kategorinya (penulis/kategori sama otomatis berbagi simpul)
             foreach (var b in books)
             {
                 int bookNode = GetNode("b" + b.Id, b.Judul, "buku");
@@ -436,6 +521,7 @@ namespace AppPerpustakaan
                     Link(bookNode, GetNode("k" + b.Kategori.ToLowerInvariant(), b.Kategori, "kategori"));
             }
 
+            // Hubungkan tiap catatan ke simpul buku sumbernya
             foreach (var n in notes)
             {
                 if (!map.TryGetValue("b" + n.EbookId, out var bookNode)) continue;
@@ -443,9 +529,11 @@ namespace AppPerpustakaan
                 Link(bookNode, GetNode("n" + n.Id, label, "catatan"));
             }
 
+            // Commit seluruh penulisan sekaligus (atomik & jauh lebih cepat di SQLite)
             tx.Commit();
         }
 
+        /// <summary>Membaca seluruh simpul (Nodes) dan relasi (Edges) untuk divisualisasikan di GrafikHtml.</summary>
         public static GraphData GetGraph()
         {
             using var db = OpenConnection();

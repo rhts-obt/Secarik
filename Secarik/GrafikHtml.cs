@@ -1,3 +1,18 @@
+// ============================================================================
+// FILE        : GrafikHtml.cs
+// PERAN       : Generator halaman HTML/CSS/SVG/Canvas 100% offline (tanpa CDN)
+//               untuk Tab Statistik & Knowledge Graph di dalam WebView2.
+// DAFTAR ISI  :
+//   1. Build() (C#)        : Serialisasi StatistikData & GraphData ke JSON camelCase
+//                            + sanitasi anti script-breakout ("</" -> "<\/")
+//   2. Template CSS        : Replikasi token warna Warm Paper dari Theme.cs
+//   3. JS Modul Statistik  : bars() (horizontal bar), monthChart() (SVG 12 bulan), renderStat()
+//   4. JS Knowledge Graph  : buildGraph(), step() (fisika Coulomb + Hooke + centering),
+//                            draw() (Canvas High-DPI), pick() (hit-testing), drag & hover
+//   5. JS Navigasi Tab     : show() + kirim tab aktif ke C# lewat window.chrome.webview.postMessage
+// TERKAIT     : Models.cs, Theme.cs, UC_Grafik.cs
+// ============================================================================
+
 using Newtonsoft.Json;
 using Newtonsoft.Json.Serialization;
 
@@ -8,13 +23,22 @@ namespace AppPerpustakaan
     /// </summary>
     public static class GrafikHtml
     {
+        // ==================== 1. BUILDER HTML & SERIALISASI JSON (C# -> JS) ====================
+
+        /// <summary>
+        /// Menyisipkan data statistik, graf, label periode, dan tab aktif ke dalam template HTML.
+        /// Menggunakan CamelCasePropertyNamesContractResolver agar properti C# otomatis menjadi camelCase di JS.
+        /// </summary>
         public static string Build(StatistikData stats, GraphData graph, string periode, string view)
         {
             var settings = new JsonSerializerSettings { ContractResolver = new CamelCasePropertyNamesContractResolver() };
+            // Sanitasi "</" mencegah data teks memutus tag </script> secara tidak sengaja (anti-XSS)
             string json = JsonConvert.SerializeObject(new { stats, graph, periode, view }, settings)
                 .Replace("</", "<\\/");
             return Template.Replace("__DATA__", json);
         }
+
+        // ==================== 2. TEMPLATE HTML / CSS / JAVASCRIPT OFFLINE ====================
 
         private const string Template = """
 <!DOCTYPE html>
@@ -23,6 +47,7 @@ namespace AppPerpustakaan
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
+/* Token warna selaras dengan Secarik/Theme.cs (Warm Paper & British Library) */
 :root{--canvas:#FBF9F5;--sidebar:#F2EFE9;--border:#E4DFD5;--ink:#23201D;--muted:#6E675F;--primary:#1E4D3B;--accent:#B85D3B}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#fff;color:var(--ink);font-family:'Segoe UI',system-ui,sans-serif;font-size:14px}
@@ -66,15 +91,19 @@ h3{font-family:Georgia,serif;font-size:15px;color:var(--primary);margin:0 0 12px
   <div id="graph"><canvas id="cv"></canvas><div id="glegend"></div><div id="ghint">Seret simpul untuk menggeser · arahkan kursor untuk melihat relasi</div><div id="tip"></div></div>
 </main>
 <script>
+// Payload JSON yang disuntikkan dari C# (GrafikHtml.Build)
 const D = __DATA__;
 const MN = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
 const COL = {buku:'#1E4D3B', penulis:'#B85D3B', kategori:'#B58B2A', catatan:'#5F7A8A'};
 const NAMA = {buku:'Buku', penulis:'Penulis', kategori:'Kategori', catatan:'Catatan'};
+// Escape karakter HTML sebelum masuk innerHTML (anti-XSS)
 const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const short = (s, n) => s.length > (n || 26) ? s.slice(0, (n || 26) - 1) + '…' : s;
 document.getElementById('meta').textContent = 'Periode statistik: ' + D.periode;
 
-/* ---------- Statistik ---------- */
+/* ---------- 1. Modul Statistik (DOM & SVG) ---------- */
+
+// Merender daftar bar horizontal untuk distribusi status baca dan kategori
 function bars(rows, color) {
   if (!rows.length) return '<div class="empty">Belum ada data.</div>';
   const max = Math.max(1, ...rows.map(r => r.v));
@@ -83,6 +112,7 @@ function bars(rows, color) {
     '<div class="num">' + r.v + '</div></div>').join('');
 }
 
+// Merender diagram batang SVG perbandingan buku ditambahkan vs. selesai per bulan
 function monthChart(rows) {
   if (!rows.length) return '<div class="empty">Belum ada aktivitas pada periode ini.</div>';
   const max = Math.max(1, ...rows.map(r => Math.max(r.ditambah, r.selesai)));
@@ -103,6 +133,7 @@ function monthChart(rows) {
   return s + '</svg>';
 }
 
+// Merakit seluruh konten tab Statistik (4 kartu angka, 2 grafik bar, 1 tren bulanan)
 function renderStat() {
   const s = D.stats;
   const st = [
@@ -125,12 +156,15 @@ function renderStat() {
       monthChart(s.perBulan) + '</div>';
 }
 
-/* ---------- Knowledge Graph ---------- */
+/* ---------- 2. Modul Knowledge Graph (Force-Directed Canvas 2D) ---------- */
+
 const cv = document.getElementById('cv'), ctx = cv.getContext('2d'), tip = document.getElementById('tip');
 const gbox = document.getElementById('graph');
 let W = 0, H = 0, dpr = 1, nodes = [], edges = [], hover = null, drag = null;
+// alpha = suhu simulated annealing; running & dirty menghentikan render CPU saat graf sudah tenang
 let alpha = 1, running = true, dirty = true, built = false;
 
+// Menyesuaikan resolusi internal Canvas dengan Device Pixel Ratio (High-DPI)
 function sizeCanvas() {
   const r = cv.getBoundingClientRect();
   dpr = window.devicePixelRatio || 1;
@@ -139,6 +173,7 @@ function sizeCanvas() {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 }
 
+// Mengubah data JSON nodes/edges menjadi objek fisika graf + menghitung radius & legenda
 function buildGraph() {
   const map = new Map();
   const n = D.graph.nodes.length;
@@ -154,6 +189,7 @@ function buildGraph() {
     const a = map.get(e.s), b = map.get(e.t);
     if (a && b) { edges.push({a:a, b:b}); a.deg++; b.deg++; a.nb.add(b); b.nb.add(a); }
   });
+  // Ukuran simpul proporsional terhadap tipe entitas dan jumlah koneksi (degree centrality)
   nodes.forEach(o => { o.r = (o.tipe === 'buku' ? 9 : o.tipe === 'catatan' ? 5 : 7) + Math.min(o.deg, 5); });
   const cnt = {buku:0, penulis:0, kategori:0, catatan:0};
   nodes.forEach(o => { if (cnt[o.tipe] !== undefined) cnt[o.tipe]++; });
@@ -162,6 +198,7 @@ function buildGraph() {
   alpha = 1; running = true; dirty = true;
 }
 
+// Satu iterasi simulasi fisika: tolak-menolak Coulomb + pegas Hooke + gravitasi pusat + damping
 function step() {
   const n = nodes.length;
   for (let i = 0; i < n; i++) {
@@ -170,7 +207,7 @@ function step() {
       const b = nodes[j];
       let dx = a.x - b.x, dy = a.y - b.y, d2 = dx * dx + dy * dy;
       if (d2 < 1) { dx = Math.random() - .5; dy = Math.random() - .5; d2 = 1; }
-      if (d2 > 160000) continue;
+      if (d2 > 160000) continue; // Spatial cutoff (d > 400px) untuk efisiensi komputasi
       const d = Math.sqrt(d2), f = 2600 / d2 * alpha, fx = dx / d * f, fy = dy / d * f;
       a.vx += fx; a.vy += fy; b.vx -= fx; b.vy -= fy;
     }
@@ -187,6 +224,7 @@ function step() {
   });
 }
 
+// Menggambar seluruh edge, simpul, sorotan tetangga saat hover, dan label teks ke Canvas
 function draw() {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#FBF9F5'; ctx.fillRect(0, 0, W, H);
@@ -219,6 +257,7 @@ function draw() {
   ctx.globalAlpha = 1; ctx.restore();
 }
 
+// Konversi koordinat mouse ke ruang graf berpusat di (0,0) & hit-testing jarak kuadrat
 function pos(ev) { const r = cv.getBoundingClientRect(); return {x: ev.clientX - r.left - W / 2, y: ev.clientY - r.top - H / 2}; }
 function pick(p) {
   for (let i = nodes.length - 1; i >= 0; i--) {
@@ -228,6 +267,7 @@ function pick(p) {
   return null;
 }
 
+// Interaksi mouse: hover (sorot relasi & tooltip) serta drag simpul
 cv.addEventListener('mousemove', ev => {
   const p = pos(ev);
   if (drag) { drag.x = p.x; drag.y = p.y; drag.vx = 0; drag.vy = 0; alpha = Math.max(alpha, 0.3); running = true; }
@@ -245,6 +285,7 @@ cv.addEventListener('mousedown', ev => { drag = pick(pos(ev)); if (drag) { alpha
 window.addEventListener('mouseup', () => { drag = null; });
 cv.addEventListener('mouseleave', () => { hover = null; drag = null; tip.style.display = 'none'; dirty = true; });
 
+// Loop animasi frame-by-frame (berhenti menghitung saat suhu alpha < 0.012 dan tidak sedang drag)
 function loop() {
   if (gbox.style.display !== 'none') {
     if (running) {
@@ -256,13 +297,15 @@ function loop() {
   requestAnimationFrame(loop);
 }
 
-/* ---------- Navigasi tab ---------- */
+/* ---------- 3. Navigasi Tab & Bridge JS -> C# ---------- */
+
 function show(v) {
   document.getElementById('stat').style.display = v === 'stat' ? 'block' : 'none';
   gbox.style.display = v === 'graph' ? 'block' : 'none';
   document.getElementById('bStat').classList.toggle('on', v === 'stat');
   document.getElementById('bGraph').classList.toggle('on', v === 'graph');
   if (v === 'graph') { if (!built) { buildGraph(); built = true; } sizeCanvas(); dirty = true; }
+  // Beri tahu UC_Grafik (C#) tab mana yang sedang aktif agar tersimpan saat ganti periode
   try { window.chrome.webview.postMessage(v); } catch (e) {}
 }
 document.getElementById('bStat').onclick = () => show('stat');

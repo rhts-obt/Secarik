@@ -1,3 +1,19 @@
+// ============================================================================
+// FILE        : UC_Catatan.cs
+// PERAN       : Tab 2 Menu Utama — Catatan Membaca (tata letak Split-View
+//               Master–Detail: form tambah/edit di kiri, tabel catatan + panel
+//               pratinjau baca di kanan, lengkap dengan filter kategori → buku).
+// DESAIN UI   : UC_Catatan.Designer.cs
+// DAFTAR ISI  :
+//   1. Konstanta, State & Konstruktor : Guard flag _isiKategori & state _editId (dual-mode)
+//   2. Pemuatan Data & Filter Berjenjang: MuatUlang(), IsiDaftarKategori(), IsiDaftarBuku()
+//   3. Master–Detail Pratinjau        : IdTerpilih(), CatatanTerpilih(), TampilkanDetail()
+//   4. Simpan Catatan (Create/Update) : btnSimpanCatatan_Click()
+//   5. Mode Ubah Catatan              : MasukModeUbah(), KeluarModeUbah()
+//   6. Hapus Catatan                  : btnHapusCatatan_Click(), dgvCatatan_KeyDown(), HapusTerpilih()
+// TERKAIT     : DatabaseHelper.cs, Models.cs (Note, BookItem), UC_MenuUtama.cs
+// ============================================================================
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,14 +26,19 @@ using System.Windows.Forms;
 
 namespace AppPerpustakaan
 {
+    /// <summary>Modul pencatatan kutipan dan refleksi membaca yang terikat langsung ke masing-masing buku.</summary>
     public partial class UC_Catatan : UserControl
     {
+        // ==================== 1. KONSTANTA, STATE & KONSTRUKTOR ====================
+
         private const string SemuaKategori = "Semua Kategori";
         private const string TanpaKategori = "Tanpa Kategori";
 
         private List<Note> _catatan = new();
         private List<BookItem> _semuaBuku = new();
+        // Jika null = mode Tambah catatan baru; jika terisi Id = mode Ubah catatan aktif
         private int? _editId;
+        // Guard flag agar perubahan isi cmbKategori secara terprogram tidak memicu filter berulang
         private bool _isiKategori;
 
         public UC_Catatan()
@@ -28,7 +49,7 @@ namespace AppPerpustakaan
             Theme.StyleGrid(dgvCatatan);
             colIsi.DefaultCellStyle.WrapMode = DataGridViewTriState.False;
 
-            // Memilih kategori akan menyaring daftar buku
+            // Memilih kategori akan menyaring daftar buku pada dropdown cmbBuku
             cmbKategori.Inner.SelectedIndexChanged += (s, e) =>
             {
                 if (!_isiKategori) IsiDaftarBuku((cmbBuku.SelectedItem as BookItem)?.Id);
@@ -38,19 +59,21 @@ namespace AppPerpustakaan
             MuatUlang();
         }
 
-        /// <summary>Memuat ulang daftar kategori, buku (dropdown), dan daftar catatan dari database.</summary>
+        // ==================== 2. PEMUATAN DATA & FILTER BERJENJANG ====================
+
+        /// <summary>Memuat ulang daftar kategori, daftar buku (dropdown), dan tabel catatan dari SQLite.</summary>
         public void MuatUlang()
         {
             if (Theme.IsDesignMode) return;
             try
             {
-                // Dropdown kategori & buku (pilihan lama dipertahankan)
+                // Pertahankan pilihan buku & kategori sebelumnya saat data disegarkan
                 int? idLama = (cmbBuku.SelectedItem as BookItem)?.Id;
                 _semuaBuku = DatabaseHelper.GetBookItems();
                 IsiDaftarKategori(cmbKategori.Inner.Text);
                 IsiDaftarBuku(idLama);
 
-                // Daftar catatan
+                // Muat ulang daftar catatan (ubah baris baru menjadi spasi agar ringkas 1 baris di tabel)
                 int? catatanLama = IdTerpilih();
                 _catatan = DatabaseHelper.GetNotes();
                 dgvCatatan.Rows.Clear();
@@ -72,7 +95,10 @@ namespace AppPerpustakaan
             }
         }
 
-        /// <summary>Mengisi dropdown kategori dari tabel Categories, lalu memilih kembali kategori sebelumnya.</summary>
+        /// <summary>
+        /// Mengisi dropdown kategori dari tabel Categories + kategori aktual di buku + opsi "Tanpa Kategori" bila ada,
+        /// lalu memilih kembali kategori yang diminta.
+        /// </summary>
         private void IsiDaftarKategori(string pilih)
         {
             _isiKategori = true;
@@ -96,7 +122,7 @@ namespace AppPerpustakaan
             }
         }
 
-        /// <summary>Mengisi dropdown buku sesuai kategori yang dipilih.</summary>
+        /// <summary>Menyaring daftar buku in-memory (LINQ) pada cmbBuku sesuai kategori yang sedang dipilih.</summary>
         private void IsiDaftarBuku(int? pilihId)
         {
             string kategori = cmbKategori.Inner.Text;
@@ -113,6 +139,8 @@ namespace AppPerpustakaan
             if (cmbBuku.SelectedIndex < 0 && cmbBuku.Items.Count > 0) cmbBuku.SelectedIndex = 0;
         }
 
+        // ==================== 3. MASTER–DETAIL (PRATINJAU CATATAN) ====================
+
         private int? IdTerpilih()
         {
             if (dgvCatatan.SelectedRows.Count == 0) return null;
@@ -126,6 +154,7 @@ namespace AppPerpustakaan
             return id.HasValue ? _catatan.FirstOrDefault(n => n.Id == id.Value) : null;
         }
 
+        /// <summary>Menampilkan judul, kategori, dan isi lengkap catatan terpilih di panel pratinjau bawah.</summary>
         private void TampilkanDetail()
         {
             var n = CatatanTerpilih();
@@ -142,6 +171,9 @@ namespace AppPerpustakaan
 
         private void dgvCatatan_SelectionChanged(object? sender, EventArgs e) => TampilkanDetail();
 
+        // ==================== 4. SIMPAN CATATAN (CREATE / UPDATE) ====================
+
+        /// <summary>Memvalidasi pilihan buku, judul, serta isi catatan lalu memanggil AddNote atau UpdateNote.</summary>
         private void btnSimpanCatatan_Click(object? sender, EventArgs e)
         {
             string judul = txtJudulCatatan.Text.Trim();
@@ -180,15 +212,17 @@ namespace AppPerpustakaan
             MuatUlang();
         }
 
-        // ----- Mode ubah catatan -----
+        // ==================== 5. MODE UBAH CATATAN ====================
 
         private void btnUbahCatatan_Click(object? sender, EventArgs e) => MasukModeUbah();
 
+        /// <summary>Klik dua kali baris catatan langsung memasukkannya ke form untuk diedit.</summary>
         private void dgvCatatan_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0) MasukModeUbah();
         }
 
+        /// <summary>Mengisi formulir kiri dengan data catatan terpilih dan mengubah tombol menjadi "Perbarui Catatan".</summary>
         private void MasukModeUbah()
         {
             var n = CatatanTerpilih();
@@ -200,7 +234,7 @@ namespace AppPerpustakaan
             }
             _editId = n.Id;
 
-            // Pilih kategori sesuai buku catatan ini, lalu pilih bukunya
+            // Pilih kategori sesuai buku catatan ini terlebih dahulu agar bukunya muncul di dropdown cmbBuku
             IsiDaftarKategori(string.IsNullOrWhiteSpace(n.Kategori) ? TanpaKategori : n.Kategori);
             IsiDaftarBuku(n.EbookId);
 
@@ -213,6 +247,7 @@ namespace AppPerpustakaan
 
         private void btnBatalEdit_Click(object? sender, EventArgs e) => KeluarModeUbah();
 
+        /// <summary>Mereset formulir kembali ke mode Tambah catatan baru.</summary>
         private void KeluarModeUbah()
         {
             _editId = null;
@@ -222,16 +257,18 @@ namespace AppPerpustakaan
             pnlBatal.Visible = false;
         }
 
-        // ----- Hapus catatan -----
+        // ==================== 6. HAPUS CATATAN ====================
 
         private void btnHapusCatatan_Click(object? sender, EventArgs e) => HapusTerpilih();
 
+        /// <summary>Mendukung pintasan tombol Delete atau Backspace pada keyboard saat baris catatan dipilih.</summary>
         private void dgvCatatan_KeyDown(object? sender, KeyEventArgs e)
         {
             if ((e.KeyCode == Keys.Delete || e.KeyCode == Keys.Back) && dgvCatatan.SelectedRows.Count > 0)
                 HapusTerpilih();
         }
 
+        /// <summary>Menghapus catatan terpilih setelah konfirmasi dan mereset mode edit bila catatan yang sedang diedit dihapus.</summary>
         private void HapusTerpilih()
         {
             int? id = IdTerpilih();
@@ -252,6 +289,7 @@ namespace AppPerpustakaan
             if (result == DialogResult.Yes)
             {
                 DatabaseHelper.DeleteNote(id.Value);
+                // Mencegah dangling edit state jika catatan yang sedang disunting baru saja dihapus
                 if (_editId == id) KeluarModeUbah();
                 MuatUlang();
             }

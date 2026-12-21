@@ -1,3 +1,19 @@
+// ============================================================================
+// FILE        : UC_Koleksi.cs
+// PERAN       : Tab 1 Menu Utama — Manajemen Koleksi Buku (katalog lengkap,
+//               pencarian real-time, filter kategori & status, CRUD, ubah status
+//               cepat via ContextMenuStrip, dan membuka Pembaca PDF).
+// DESAIN UI   : UC_Koleksi.Designer.cs
+// DAFTAR ISI  :
+//   1. Konstanta, Field & Konstruktor : Setup tabel, menu status, event filter & VisibleChanged
+//   2. Pemuatan Filter & Tabel        : MuatUlang(), MuatBuku(), IdTerpilih(), BukuTerpilih()
+//   3. Aksi Tambah & Ubah Buku        : btnTambahBuku_Click(), btnUbah_Click()
+//   4. Aksi Baca PDF                  : btnBaca_Click(), dgvBuku_CellDoubleClick(), BacaTerpilih()
+//   5. Aksi Ubah Status Cepat         : btnStatus_Click(), UbahStatusTerpilih()
+//   6. Aksi Hapus Buku                : btnHapus_Click(), dgvBuku_KeyDown(), HapusTerpilih()
+// TERKAIT     : DatabaseHelper.cs, FormBuku.cs, FormPembaca.cs, UC_MenuUtama.cs
+// ============================================================================
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,10 +26,14 @@ using System.Windows.Forms;
 
 namespace AppPerpustakaan
 {
+    /// <summary>Modul pengelolaan koleksi e-book PDF beserta pencarian, filter, dan peluncur pembaca PDF.</summary>
     public partial class UC_Koleksi : UserControl
     {
+        // ==================== 1. KONSTANTA, FIELD & KONSTRUKTOR ====================
+
         private const string SemuaKategori = "Semua Kategori";
         private const string SemuaStatus = "Semua Status";
+        // Guard flag untuk mencegah event SelectedIndexChanged memicu query duplikat saat dropdown sedang diisi
         private bool _memuat;
 
         public UC_Koleksi()
@@ -24,13 +44,14 @@ namespace AppPerpustakaan
             Theme.StyleGrid(dgvBuku);
             Theme.ApplyStatusFormatting(dgvBuku, colStatus);
 
-            // Menu pilihan status bacaan
+            // Isi item menu pop-up (ContextMenuStrip) untuk ubah status bacaan cepat
             foreach (var st in Theme.StatusBaca)
             {
                 string status = st;
                 ctxStatus.Items.Add(status, null, (s, e) => UbahStatusTerpilih(status));
             }
 
+            // Filter otomatis setiap kali teks pencarian atau pilihan dropdown berubah
             txtCari.Inner.TextChanged += (s, e) => MuatBuku();
             cmbKategori.Inner.SelectedIndexChanged += (s, e) => MuatBuku();
             cmbStatus.Inner.SelectedIndexChanged += (s, e) => MuatBuku();
@@ -39,7 +60,9 @@ namespace AppPerpustakaan
             MuatUlang();
         }
 
-        /// <summary>Memuat ulang daftar filter dan isi tabel dari database.</summary>
+        // ==================== 2. PEMUATAN FILTER & DATA TABEL ====================
+
+        /// <summary>Memuat ulang daftar dropdown kategori/status (sambil menjaga pilihan lama) lalu menyegarkan tabel buku.</summary>
         public void MuatUlang()
         {
             if (Theme.IsDesignMode) return;
@@ -72,6 +95,7 @@ namespace AppPerpustakaan
             MuatBuku();
         }
 
+        /// <summary>Mengambil daftar buku sesuai filter aktif (cari, kategori, status) dan mempertahankan baris terseleksi.</summary>
         private void MuatBuku()
         {
             if (_memuat || Theme.IsDesignMode) return;
@@ -101,6 +125,7 @@ namespace AppPerpustakaan
             }
         }
 
+        /// <summary>Mengambil nilai Id dari kolom tersembunyi colId pada baris tabel yang sedang dipilih.</summary>
         private int? IdTerpilih()
         {
             if (dgvBuku.SelectedRows.Count == 0) return null;
@@ -108,6 +133,7 @@ namespace AppPerpustakaan
             return nilai == null ? null : Convert.ToInt32(nilai);
         }
 
+        /// <summary>Mengambil objek Ebook lengkap dari database berdasarkan baris yang sedang dipilih.</summary>
         private Ebook? BukuTerpilih()
         {
             int? id = IdTerpilih();
@@ -119,6 +145,9 @@ namespace AppPerpustakaan
 
         }
 
+        // ==================== 3. AKSI TAMBAH & UBAH BUKU ====================
+
+        /// <summary>Membuka dialog modal FormBuku mode Tambah, lalu memperbarui tabel bila tersimpan.</summary>
         private void btnTambahBuku_Click(object? sender, EventArgs e)
         {
             using var form = new FormBuku();
@@ -129,6 +158,7 @@ namespace AppPerpustakaan
             }
         }
 
+        /// <summary>Membuka dialog modal FormBuku mode Edit untuk baris buku yang sedang dipilih.</summary>
         private void btnUbah_Click(object? sender, EventArgs e)
         {
             var buku = BukuTerpilih();
@@ -138,13 +168,20 @@ namespace AppPerpustakaan
             if (form.ShowDialog(FindForm()) == DialogResult.OK) MuatBuku();
         }
 
+        // ==================== 4. AKSI BACA PDF (PEMBACA NON-MODAL) ====================
+
         private void btnBaca_Click(object? sender, EventArgs e) => BacaTerpilih();
 
+        /// <summary>Klik dua kali baris buku langsung membuka pembaca PDF.</summary>
         private void dgvBuku_CellDoubleClick(object? sender, DataGridViewCellEventArgs e)
         {
             if (e.RowIndex >= 0) BacaTerpilih();
         }
 
+        /// <summary>
+        /// Memastikan file PDF tersedia di disk, otomatis menaikkan status "Belum Dibaca" menjadi "Sedang Dibaca",
+        /// lalu membuka jendela FormPembaca secara non-modal agar bisa dibaca berdampingan dengan catatan.
+        /// </summary>
         private void BacaTerpilih()
         {
             var buku = BukuTerpilih();
@@ -157,7 +194,7 @@ namespace AppPerpustakaan
                 return;
             }
 
-            // Status otomatis menjadi "Sedang Dibaca" saat buku mulai dibuka
+            // Transisi status otomatis satu arah: hanya naik dari "Belum Dibaca" ke "Sedang Dibaca"
             if (buku.StatusBaca == "Belum Dibaca")
             {
                 DatabaseHelper.UpdateBookStatus(buku.Id, "Sedang Dibaca");
@@ -168,12 +205,16 @@ namespace AppPerpustakaan
             pembaca.Show(FindForm());
         }
 
+        // ==================== 5. AKSI UBAH STATUS CEPAT ====================
+
+        /// <summary>Menampilkan menu pop-up pilihan status bacaan tepat di bawah tombol Ubah Status.</summary>
         private void btnStatus_Click(object? sender, EventArgs e)
         {
             if (IdTerpilih() == null) { PilihDulu(); return; }
             ctxStatus.Show(btnStatus, new Point(0, btnStatus.Height));
         }
 
+        /// <summary>Menyimpan status bacaan baru ke database dan memperbarui tabel koleksi.</summary>
         private void UbahStatusTerpilih(string status)
         {
             int? id = IdTerpilih();
@@ -182,14 +223,18 @@ namespace AppPerpustakaan
             MuatBuku();
         }
 
+        // ==================== 6. AKSI HAPUS BUKU ====================
+
         private void btnHapus_Click(object? sender, EventArgs e) => HapusTerpilih();
 
+        /// <summary>Mendukung pintasan tombol Delete pada keyboard saat baris tabel dipilih.</summary>
         private void dgvBuku_KeyDown(object? sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Delete && dgvBuku.SelectedRows.Count > 0)
                 HapusTerpilih();
         }
 
+        /// <summary>Meminta konfirmasi hapus buku (beserta cascade hapus catatan terkait) sebelum mengeksekusi DeleteBook.</summary>
         private void HapusTerpilih()
         {
             var id = IdTerpilih();

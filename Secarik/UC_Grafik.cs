@@ -1,3 +1,15 @@
+// ============================================================================
+// FILE        : UC_Grafik.cs
+// PERAN       : Tab 4 Menu Utama — Visualisasi Statistik & Knowledge Graph
+//               interaktif secara 100% offline di dalam Microsoft Edge WebView2.
+// DESAIN UI   : UC_Grafik.Designer.cs
+// DAFTAR ISI  :
+//   1. State & Konstruktor : Filter periode (Bulan Ini, Tahun Ini, Semua Waktu) & VisibleChanged
+//   2. MuatUlang()         : Antrean re-entrancy, RebuildGraph, hitung statistik, render HTML
+//   3. SiapkanWebAsync()   : Inisialisasi shared WebView2, hardening UI, & bridge pesan JS → C#
+// TERKAIT     : DatabaseHelper.cs, GrafikHtml.cs, WebViewHelper.cs, UC_MenuUtama.cs
+// ============================================================================
+
 using System;
 using System.Collections.Generic;
 using System.ComponentModel;
@@ -10,11 +22,16 @@ using System.Windows.Forms;
 
 namespace AppPerpustakaan
 {
+    /// <summary>Host WebView2 untuk menampilkan halaman Statistik Koleksi dan Knowledge Graph interaktif.</summary>
     public partial class UC_Grafik : UserControl
     {
+        // ==================== 1. STATE & KONSTRUKTOR ====================
+
+        // Mekanisme antrean re-entrancy asinkron agar pemanggilan MuatUlang() beruntun tidak saling tumpang tindih
         private bool _memuat;
         private bool _perluUlang;
         private bool _webSiap;
+        // Menyimpan tab terakhir di dalam HTML ("stat" atau "graph") agar tidak reset saat filter periode diubah
         private string _view = "stat";
 
         public UC_Grafik()
@@ -25,10 +42,10 @@ namespace AppPerpustakaan
             cmbPriode.Items.Add("Bulan Ini");
             cmbPriode.Items.Add("Tahun Ini");
             cmbPriode.Items.Add("Semua Waktu");
-            cmbPriode.SelectedIndex = 1;
+            cmbPriode.SelectedIndex = 1; // Default: Tahun Ini
             cmbPriode.Inner.SelectedIndexChanged += (s, e) => MuatUlang();
 
-            // WebView2 hanya dapat diinisialisasi saat kontrol benar-benar tampil
+            // WebView2 hanya dapat diinisialisasi saat kontrol benar-benar tampil (memiliki HWND aktif)
             VisibleChanged += (s, e) => { if (Visible) MuatUlang(); };
         }
 
@@ -37,10 +54,16 @@ namespace AppPerpustakaan
 
         }
 
-        /// <summary>Membangun ulang Knowledge Graph, menghitung statistik, dan menampilkannya di WebView2.</summary>
+        // ==================== 2. PEMUATAN DATA & RENDER HTML OFFLINE ====================
+
+        /// <summary>
+        /// Membangun ulang tabel Knowledge Graph, menghitung statistik sesuai filter periode,
+        /// merakit HTML offline via GrafikHtml.Build(), lalu menampilkannya ke WebView2.
+        /// </summary>
         public async void MuatUlang()
         {
             if (Theme.IsDesignMode) return;
+            // Jika sedang memuat, tandai _perluUlang agar diulang otomatis segera setelah selesai
             if (_memuat) { _perluUlang = true; return; }
 
             _memuat = true;
@@ -50,12 +73,13 @@ namespace AppPerpustakaan
                 {
                     _perluUlang = false;
 
+                    // Tentukan batas awal tanggal statistik sesuai pilihan dropdown periode
                     DateTime sekarang = DateTime.Now;
                     DateTime? dari = cmbPriode.SelectedIndex switch
                     {
-                        0 => new DateTime(sekarang.Year, sekarang.Month, 1),
-                        1 => new DateTime(sekarang.Year, 1, 1),
-                        _ => null
+                        0 => new DateTime(sekarang.Year, sekarang.Month, 1), // Bulan Ini
+                        1 => new DateTime(sekarang.Year, 1, 1),              // Tahun Ini
+                        _ => null                                            // Semua Waktu
                     };
 
                     DatabaseHelper.RebuildGraph();
@@ -81,6 +105,12 @@ namespace AppPerpustakaan
             }
         }
 
+        // ==================== 3. INISIALISASI, HARDENING & BRIDGE JS → C# ====================
+
+        /// <summary>
+        /// Menyiapkan CoreWebView2 sekali pakai (shared environment), menonaktifkan menu klik kanan/DevTools,
+        /// serta mendengarkan pesan postMessage dari JavaScript untuk mengingat tab aktif.
+        /// </summary>
         private async Task SiapkanWebAsync()
         {
             if (_webSiap && webView.CoreWebView2 != null) return;
@@ -89,6 +119,7 @@ namespace AppPerpustakaan
             await webView.EnsureCoreWebView2Async(env);
             if (webView.CoreWebView2 == null) return;
 
+            // Hardening agar tampilan terasa seperti komponen desktop native, bukan browser
             webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
             webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
             webView.CoreWebView2.Settings.AreDevToolsEnabled = false;
