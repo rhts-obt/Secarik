@@ -13,6 +13,7 @@ namespace AppPerpustakaan
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
+            UnsubscribeEvents();
             if (disposing && (components != null))
             {
                 components.Dispose();
@@ -31,33 +32,32 @@ namespace AppPerpustakaan
             lblJudul = new Label();
             lblSub = new Label();
             pnlHeader = new Panel();
-            pnlBody = new Panel();
-            pnlKartuWrap = new Panel();
+            tblTop = new TableLayoutPanel();
             pnlKartu = new RoundedPanel();
-            tblTarget = new TableLayoutPanel();
-            flowInput = new FlowLayoutPanel();
-            lblTargetBuku = new Label();
-            txtTargetBuku = new InputBox();
-            btnSimpanTarget = new RoundedButton();
             lblProgres = new Label();
-            progressBarTarget = new SlimProgress();
+            ringTarget = new RingProgress();
             lblPersen = new Label();
             lblSisa = new Label();
-            pnlSelesaiWrap = new Panel();
+            progressBarTarget = new SlimProgress();
+            pnlFormCard = new RoundedPanel();
+            lblFormHeading = new Label();
+            lblTargetBuku = new Label();
+            txtTargetBuku = new InputBox();
+            lblPace = new Label();
+            btnSimpanTarget = new RoundedButton();
             pnlSelesai = new RoundedPanel();
-            dgvSelesai = new DataGridView();
-            colJudul = new DataGridViewTextBoxColumn();
-            colPenulis = new DataGridViewTextBoxColumn();
-            colTanggal = new DataGridViewTextBoxColumn();
-            lblKosong = new Label();
             lblSelesaiJudul = new Label();
+            dgvSelesai = new DataGridView();
+            colId = new DataGridViewTextBoxColumn();
+            colJudul = new DataGridViewTextBoxColumn();
+            colTanggal = new DataGridViewTextBoxColumn();
+            colStatus = new DataGridViewTextBoxColumn();
+            colBuka = new DataGridViewTextBoxColumn();
+            lblKosong = new Label();
             pnlHeader.SuspendLayout();
-            pnlBody.SuspendLayout();
-            pnlKartuWrap.SuspendLayout();
+            tblTop.SuspendLayout();
             pnlKartu.SuspendLayout();
-            tblTarget.SuspendLayout();
-            flowInput.SuspendLayout();
-            pnlSelesaiWrap.SuspendLayout();
+            pnlFormCard.SuspendLayout();
             pnlSelesai.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)dgvSelesai).BeginInit();
             SuspendLayout();
@@ -65,25 +65,25 @@ namespace AppPerpustakaan
             // lblJudul
             // 
             lblJudul.Dock = DockStyle.Top;
-            lblJudul.Font = new Font("Georgia", 21F, FontStyle.Bold);
-            lblJudul.ForeColor = Color.FromArgb(35, 32, 29);
+            lblJudul.Font = new Font("Georgia", 22.5F);
+            lblJudul.ForeColor = Color.FromArgb(37, 44, 38);
             lblJudul.Location = new Point(0, 0);
             lblJudul.Name = "lblJudul";
-            lblJudul.Size = new Size(890, 48);
+            lblJudul.Size = new Size(1208, 40);
             lblJudul.TabIndex = 0;
-            lblJudul.Text = "Target Membaca Buku";
+            lblJudul.Text = "Target membaca";
             lblJudul.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblSub
             // 
             lblSub.Dock = DockStyle.Top;
             lblSub.Font = new Font("Segoe UI", 9.75F);
-            lblSub.ForeColor = Color.FromArgb(110, 103, 95);
-            lblSub.Location = new Point(0, 48);
+            lblSub.ForeColor = Color.FromArgb(104, 116, 106);
+            lblSub.Location = new Point(0, 40);
             lblSub.Name = "lblSub";
-            lblSub.Size = new Size(890, 26);
+            lblSub.Size = new Size(1208, 24);
             lblSub.TabIndex = 1;
-            lblSub.Text = "Tetapkan target tahunan; progres dihitung otomatis dari buku berstatus Selesai.";
+            lblSub.Text = "Pantau perjalanan membacamu sepanjang tahun.";
             lblSub.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // pnlHeader
@@ -91,143 +91,171 @@ namespace AppPerpustakaan
             pnlHeader.Controls.Add(lblSub);
             pnlHeader.Controls.Add(lblJudul);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(28, 20);
+            pnlHeader.Location = new Point(36, 18);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(890, 80);
-            pnlHeader.TabIndex = 1;
+            pnlHeader.Padding = new Padding(0, 0, 0, 12);
+            pnlHeader.Size = new Size(1208, 76);
+            pnlHeader.TabIndex = 0;
             // 
-            // pnlBody
+            // tblTop
             // 
-            pnlBody.Controls.Add(pnlSelesaiWrap);
-            pnlBody.Controls.Add(pnlKartuWrap);
-            pnlBody.Dock = DockStyle.Fill;
-            pnlBody.Location = new Point(28, 100);
-            pnlBody.Name = "pnlBody";
-            pnlBody.Padding = new Padding(0, 8, 0, 0);
-            pnlBody.Size = new Size(890, 546);
-            pnlBody.TabIndex = 0;
-            // 
-            // pnlKartuWrap
-            // 
-            pnlKartuWrap.Controls.Add(pnlKartu);
-            pnlKartuWrap.Dock = DockStyle.Top;
-            pnlKartuWrap.Location = new Point(0, 8);
-            pnlKartuWrap.Name = "pnlKartuWrap";
-            pnlKartuWrap.Size = new Size(890, 250);
-            pnlKartuWrap.TabIndex = 1;
+            tblTop.ColumnCount = 2;
+            tblTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            tblTop.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+            tblTop.Controls.Add(pnlKartu, 0, 0);
+            tblTop.Controls.Add(pnlFormCard, 1, 0);
+            tblTop.Dock = DockStyle.Top;
+            tblTop.Location = new Point(36, 94);
+            tblTop.Name = "tblTop";
+            tblTop.Padding = new Padding(0, 0, 0, 16);
+            tblTop.RowCount = 1;
+            tblTop.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tblTop.Size = new Size(1208, 254);
+            tblTop.TabIndex = 1;
             // 
             // pnlKartu
             // 
-            pnlKartu.Controls.Add(tblTarget);
+            pnlKartu.Controls.Add(progressBarTarget);
+            pnlKartu.Controls.Add(lblSisa);
+            pnlKartu.Controls.Add(lblPersen);
+            pnlKartu.Controls.Add(ringTarget);
+            pnlKartu.Controls.Add(lblProgres);
             pnlKartu.Dock = DockStyle.Fill;
+            pnlKartu.FillColor = Color.FromArgb(255, 254, 250);
+            pnlKartu.Location = new Point(0, 0);
+            pnlKartu.Margin = new Padding(0, 0, 8, 0);
             pnlKartu.Name = "pnlKartu";
-            pnlKartu.Padding = new Padding(26, 20, 26, 18);
+            pnlKartu.Radius = 16;
+            pnlKartu.Size = new Size(656, 238);
             pnlKartu.TabIndex = 0;
-            // 
-            // tblTarget
-            // 
-            tblTarget.ColumnCount = 1;
-            tblTarget.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tblTarget.Controls.Add(flowInput, 0, 0);
-            tblTarget.Controls.Add(lblProgres, 0, 1);
-            tblTarget.Controls.Add(progressBarTarget, 0, 2);
-            tblTarget.Controls.Add(lblPersen, 0, 3);
-            tblTarget.Controls.Add(lblSisa, 0, 4);
-            tblTarget.Dock = DockStyle.Fill;
-            tblTarget.Name = "tblTarget";
-            tblTarget.RowCount = 5;
-            tblTarget.RowStyles.Add(new RowStyle(SizeType.Absolute, 56F));
-            tblTarget.RowStyles.Add(new RowStyle(SizeType.Absolute, 44F));
-            tblTarget.RowStyles.Add(new RowStyle(SizeType.Absolute, 30F));
-            tblTarget.RowStyles.Add(new RowStyle(SizeType.Absolute, 40F));
-            tblTarget.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tblTarget.TabIndex = 0;
-            // 
-            // flowInput
-            // 
-            flowInput.Controls.Add(lblTargetBuku);
-            flowInput.Controls.Add(txtTargetBuku);
-            flowInput.Controls.Add(btnSimpanTarget);
-            flowInput.Dock = DockStyle.Fill;
-            flowInput.Margin = new Padding(0);
-            flowInput.Name = "flowInput";
-            flowInput.TabIndex = 0;
-            flowInput.WrapContents = false;
-            // 
-            // lblTargetBuku
-            // 
-            lblTargetBuku.AutoSize = true;
-            lblTargetBuku.Font = new Font("Segoe UI", 10F, FontStyle.Bold);
-            lblTargetBuku.ForeColor = Color.FromArgb(35, 32, 29);
-            lblTargetBuku.Margin = new Padding(0, 10, 12, 0);
-            lblTargetBuku.Name = "lblTargetBuku";
-            lblTargetBuku.TabIndex = 0;
-            lblTargetBuku.Text = "Target Jumlah Buku :";
-            // 
-            // txtTargetBuku
-            // 
-            txtTargetBuku.Margin = new Padding(0, 4, 12, 0);
-            txtTargetBuku.MaxLength = 4;
-            txtTargetBuku.Name = "txtTargetBuku";
-            txtTargetBuku.PlaceholderText = "Mis. 12";
-            txtTargetBuku.Size = new Size(150, 40);
-            txtTargetBuku.TabIndex = 1;
-            // 
-            // btnSimpanTarget
-            // 
-            btnSimpanTarget.Margin = new Padding(0, 4, 0, 0);
-            btnSimpanTarget.Name = "btnSimpanTarget";
-            btnSimpanTarget.Size = new Size(130, 40);
-            btnSimpanTarget.TabIndex = 2;
-            btnSimpanTarget.Text = "Simpan";
-            btnSimpanTarget.Click += btnSimpanTarget_Click;
+            pnlKartu.Resize += pnlKartu_Resize;
             // 
             // lblProgres
             // 
-            lblProgres.Dock = DockStyle.Fill;
-            lblProgres.Font = new Font("Georgia", 12F, FontStyle.Bold);
-            lblProgres.ForeColor = Color.FromArgb(30, 77, 59);
-            lblProgres.Margin = new Padding(0);
+            lblProgres.AutoSize = true;
+            lblProgres.BackColor = Color.FromArgb(255, 254, 250);
+            lblProgres.Font = new Font("Segoe UI Semibold", 13.5F, FontStyle.Bold);
+            lblProgres.ForeColor = Color.FromArgb(37, 44, 38);
+            lblProgres.Location = new Point(26, 20);
             lblProgres.Name = "lblProgres";
-            lblProgres.TabIndex = 1;
-            lblProgres.Text = "Progres Pencapaian:";
-            lblProgres.TextAlign = ContentAlignment.BottomLeft;
+            lblProgres.TabIndex = 0;
+            lblProgres.Text = "Target tahunan";
             // 
-            // progressBarTarget
+            // ringTarget
             // 
-            progressBarTarget.Dock = DockStyle.Fill;
-            progressBarTarget.Margin = new Padding(0);
-            progressBarTarget.Name = "progressBarTarget";
-            progressBarTarget.TabIndex = 2;
+            ringTarget.BackColor = Color.FromArgb(255, 254, 250);
+            ringTarget.Location = new Point(44, 64);
+            ringTarget.Name = "ringTarget";
+            ringTarget.Size = new Size(146, 146);
+            ringTarget.TabIndex = 1;
+            ringTarget.Thickness = 11;
             // 
             // lblPersen
             // 
-            lblPersen.Dock = DockStyle.Fill;
-            lblPersen.Font = new Font("Segoe UI", 12F, FontStyle.Bold);
-            lblPersen.ForeColor = Color.FromArgb(35, 32, 29);
-            lblPersen.Margin = new Padding(0);
+            lblPersen.AutoEllipsis = true;
+            lblPersen.BackColor = Color.FromArgb(255, 254, 250);
+            lblPersen.Font = new Font("Georgia", 21F);
+            lblPersen.ForeColor = Color.FromArgb(33, 78, 60);
+            lblPersen.Location = new Point(222, 82);
             lblPersen.Name = "lblPersen";
-            lblPersen.TabIndex = 3;
-            lblPersen.Text = "0/0 Buku (0%)";
+            lblPersen.Size = new Size(400, 38);
+            lblPersen.TabIndex = 2;
+            lblPersen.Text = "0 dari 0 buku";
             lblPersen.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // lblSisa
             // 
-            lblSisa.Dock = DockStyle.Fill;
-            lblSisa.Font = new Font("Segoe UI", 9.75F);
-            lblSisa.ForeColor = Color.FromArgb(110, 103, 95);
-            lblSisa.Margin = new Padding(0);
+            lblSisa.AutoEllipsis = true;
+            lblSisa.BackColor = Color.FromArgb(255, 254, 250);
+            lblSisa.Font = new Font("Segoe UI", 10F);
+            lblSisa.ForeColor = Color.FromArgb(104, 116, 106);
+            lblSisa.Location = new Point(224, 124);
             lblSisa.Name = "lblSisa";
-            lblSisa.TabIndex = 4;
+            lblSisa.Size = new Size(400, 26);
+            lblSisa.TabIndex = 3;
             lblSisa.Text = "Atur target tahunanmu untuk mulai melacak progres.";
+            lblSisa.TextAlign = ContentAlignment.MiddleLeft;
             // 
-            // pnlSelesaiWrap
+            // progressBarTarget
             // 
-            pnlSelesaiWrap.Controls.Add(pnlSelesai);
-            pnlSelesaiWrap.Dock = DockStyle.Fill;
-            pnlSelesaiWrap.Name = "pnlSelesaiWrap";
-            pnlSelesaiWrap.Padding = new Padding(0, 20, 0, 0);
-            pnlSelesaiWrap.TabIndex = 0;
+            progressBarTarget.BackColor = Color.FromArgb(255, 254, 250);
+            progressBarTarget.Location = new Point(224, 162);
+            progressBarTarget.Name = "progressBarTarget";
+            progressBarTarget.Size = new Size(340, 18);
+            progressBarTarget.TabIndex = 4;
+            // 
+            // pnlFormCard
+            // 
+            pnlFormCard.Controls.Add(btnSimpanTarget);
+            pnlFormCard.Controls.Add(lblPace);
+            pnlFormCard.Controls.Add(txtTargetBuku);
+            pnlFormCard.Controls.Add(lblTargetBuku);
+            pnlFormCard.Controls.Add(lblFormHeading);
+            pnlFormCard.Dock = DockStyle.Fill;
+            pnlFormCard.FillColor = Color.FromArgb(255, 254, 250);
+            pnlFormCard.Location = new Point(672, 0);
+            pnlFormCard.Margin = new Padding(8, 0, 0, 0);
+            pnlFormCard.Name = "pnlFormCard";
+            pnlFormCard.Radius = 16;
+            pnlFormCard.Size = new Size(536, 238);
+            pnlFormCard.TabIndex = 1;
+            pnlFormCard.Resize += pnlFormCard_Resize;
+            // 
+            // lblFormHeading
+            // 
+            lblFormHeading.AutoSize = true;
+            lblFormHeading.BackColor = Color.FromArgb(255, 254, 250);
+            lblFormHeading.Font = new Font("Segoe UI Semibold", 13.5F, FontStyle.Bold);
+            lblFormHeading.ForeColor = Color.FromArgb(37, 44, 38);
+            lblFormHeading.Location = new Point(26, 20);
+            lblFormHeading.Name = "lblFormHeading";
+            lblFormHeading.TabIndex = 0;
+            lblFormHeading.Text = "Atur target";
+            // 
+            // lblTargetBuku
+            // 
+            lblTargetBuku.AutoSize = true;
+            lblTargetBuku.BackColor = Color.FromArgb(255, 254, 250);
+            lblTargetBuku.Font = new Font("Segoe UI Semibold", 9.5F, FontStyle.Bold);
+            lblTargetBuku.ForeColor = Color.FromArgb(37, 44, 38);
+            lblTargetBuku.Location = new Point(26, 58);
+            lblTargetBuku.Name = "lblTargetBuku";
+            lblTargetBuku.TabIndex = 1;
+            lblTargetBuku.Text = "Jumlah buku tahun ini";
+            // 
+            // txtTargetBuku
+            // 
+            txtTargetBuku.Location = new Point(26, 84);
+            txtTargetBuku.MaxLength = 4;
+            txtTargetBuku.Name = "txtTargetBuku";
+            txtTargetBuku.PlaceholderText = "Mis. 12";
+            txtTargetBuku.ShowNumericStepper = true;
+            txtTargetBuku.Size = new Size(484, 42);
+            txtTargetBuku.TabIndex = 2;
+            // 
+            // lblPace
+            // 
+            lblPace.AutoEllipsis = true;
+            lblPace.BackColor = Color.FromArgb(255, 254, 250);
+            lblPace.Font = new Font("Segoe UI", 9.5F);
+            lblPace.ForeColor = Color.FromArgb(104, 116, 106);
+            lblPace.Location = new Point(26, 136);
+            lblPace.Name = "lblPace";
+            lblPace.Size = new Size(484, 24);
+            lblPace.TabIndex = 3;
+            lblPace.Text = "Saran bulan ini   ·   Atur target 1–1000 buku";
+            lblPace.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // btnSimpanTarget
+            // 
+            btnSimpanTarget.Icon = IconKind.Check;
+            btnSimpanTarget.Location = new Point(26, 174);
+            btnSimpanTarget.Name = "btnSimpanTarget";
+            btnSimpanTarget.Radius = 10;
+            btnSimpanTarget.Size = new Size(484, 42);
+            btnSimpanTarget.TabIndex = 4;
+            btnSimpanTarget.Text = "Simpan target";
+            btnSimpanTarget.Click += btnSimpanTarget_Click;
             // 
             // pnlSelesai
             // 
@@ -235,79 +263,95 @@ namespace AppPerpustakaan
             pnlSelesai.Controls.Add(lblKosong);
             pnlSelesai.Controls.Add(lblSelesaiJudul);
             pnlSelesai.Dock = DockStyle.Fill;
+            pnlSelesai.FillColor = Color.FromArgb(255, 254, 250);
+            pnlSelesai.Location = new Point(36, 348);
             pnlSelesai.Name = "pnlSelesai";
-            pnlSelesai.Padding = new Padding(20, 16, 20, 16);
-            pnlSelesai.TabIndex = 0;
-            // 
-            // dgvSelesai
-            // 
-            dgvSelesai.Columns.AddRange(new DataGridViewColumn[] { colJudul, colPenulis, colTanggal });
-            dgvSelesai.Dock = DockStyle.Fill;
-            dgvSelesai.Name = "dgvSelesai";
-            dgvSelesai.TabIndex = 1;
-            // 
-            // colJudul
-            // 
-            colJudul.FillWeight = 50F;
-            colJudul.HeaderText = "Judul Buku";
-            colJudul.MinimumWidth = 8;
-            colJudul.Name = "colJudul";
-            // 
-            // colPenulis
-            // 
-            colPenulis.FillWeight = 30F;
-            colPenulis.HeaderText = "Penulis";
-            colPenulis.MinimumWidth = 8;
-            colPenulis.Name = "colPenulis";
-            // 
-            // colTanggal
-            // 
-            colTanggal.FillWeight = 20F;
-            colTanggal.HeaderText = "Selesai Pada";
-            colTanggal.MinimumWidth = 8;
-            colTanggal.Name = "colTanggal";
-            // 
-            // lblKosong
-            // 
-            lblKosong.Dock = DockStyle.Fill;
-            lblKosong.Font = new Font("Segoe UI", 10.5F);
-            lblKosong.ForeColor = Color.FromArgb(110, 103, 95);
-            lblKosong.Name = "lblKosong";
-            lblKosong.TabIndex = 2;
-            lblKosong.Text = "Belum ada buku yang selesai dibaca tahun ini.\r\nUbah status buku menjadi \"Selesai\" di tab Koleksi Buku.";
-            lblKosong.TextAlign = ContentAlignment.MiddleCenter;
-            lblKosong.Visible = false;
+            pnlSelesai.Padding = new Padding(24, 16, 24, 16);
+            pnlSelesai.Radius = 16;
+            pnlSelesai.Size = new Size(1208, 316);
+            pnlSelesai.TabIndex = 2;
             // 
             // lblSelesaiJudul
             // 
             lblSelesaiJudul.Dock = DockStyle.Top;
-            lblSelesaiJudul.Font = new Font("Georgia", 13F, FontStyle.Bold);
-            lblSelesaiJudul.ForeColor = Color.FromArgb(30, 77, 59);
-            lblSelesaiJudul.Height = 36;
+            lblSelesaiJudul.Font = new Font("Segoe UI Semibold", 13.5F, FontStyle.Bold);
+            lblSelesaiJudul.ForeColor = Color.FromArgb(37, 44, 38);
+            lblSelesaiJudul.Height = 38;
+            lblSelesaiJudul.Location = new Point(24, 16);
             lblSelesaiJudul.Name = "lblSelesaiJudul";
             lblSelesaiJudul.TabIndex = 0;
-            lblSelesaiJudul.Text = "Buku yang Sudah Selesai Dibaca";
+            lblSelesaiJudul.Text = "Buku selesai tahun ini";
             lblSelesaiJudul.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // dgvSelesai
+            // 
+            dgvSelesai.Columns.AddRange(new DataGridViewColumn[] { colId, colJudul, colTanggal, colStatus, colBuka });
+            dgvSelesai.Dock = DockStyle.Fill;
+            dgvSelesai.Location = new Point(24, 54);
+            dgvSelesai.Name = "dgvSelesai";
+            dgvSelesai.TabIndex = 1;
+            // 
+            // colId
+            // 
+            colId.HeaderText = "Id";
+            colId.Name = "colId";
+            colId.Visible = false;
+            // 
+            // colJudul
+            // 
+            colJudul.FillWeight = 56F;
+            colJudul.HeaderText = "Judul buku";
+            colJudul.Name = "colJudul";
+            // 
+            // colTanggal
+            // 
+            colTanggal.FillWeight = 20F;
+            colTanggal.HeaderText = "Tanggal selesai";
+            colTanggal.Name = "colTanggal";
+            // 
+            // colStatus
+            // 
+            colStatus.FillWeight = 16F;
+            colStatus.HeaderText = "Status";
+            colStatus.Name = "colStatus";
+            // 
+            // colBuka
+            // 
+            colBuka.FillWeight = 8F;
+            colBuka.HeaderText = "";
+            colBuka.Name = "colBuka";
+            // 
+            // lblKosong
+            // 
+            lblKosong.Dock = DockStyle.Fill;
+            lblKosong.Font = new Font("Segoe UI", 10F);
+            lblKosong.ForeColor = Color.FromArgb(104, 116, 106);
+            lblKosong.Location = new Point(24, 54);
+            lblKosong.Name = "lblKosong";
+            lblKosong.Size = new Size(1160, 246);
+            lblKosong.TabIndex = 2;
+            lblKosong.Text = "Belum ada buku yang selesai dibaca tahun ini.\r\nTandai buku menjadi \"Selesai\" di halaman Koleksi.";
+            lblKosong.TextAlign = ContentAlignment.MiddleCenter;
+            lblKosong.Visible = false;
             // 
             // UC_Target
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            BackColor = Color.FromArgb(251, 249, 245);
-            Controls.Add(pnlBody);
+            BackColor = Color.FromArgb(243, 241, 235);
+            Controls.Add(pnlSelesai);
+            Controls.Add(tblTop);
             Controls.Add(pnlHeader);
             Name = "UC_Target";
-            Padding = new Padding(28, 20, 28, 20);
-            Size = new Size(946, 666);
+            Padding = new Padding(36, 18, 36, 18);
+            Size = new Size(1280, 682);
             Load += UC_Target_Load;
             pnlHeader.ResumeLayout(false);
-            pnlBody.ResumeLayout(false);
-            pnlKartuWrap.ResumeLayout(false);
+            tblTop.ResumeLayout(false);
             pnlKartu.ResumeLayout(false);
-            tblTarget.ResumeLayout(false);
-            flowInput.ResumeLayout(false);
-            flowInput.PerformLayout();
-            pnlSelesaiWrap.ResumeLayout(false);
+            pnlKartu.PerformLayout();
+            pnlFormCard.ResumeLayout(false);
+            pnlFormCard.PerformLayout();
             pnlSelesai.ResumeLayout(false);
             ((System.ComponentModel.ISupportInitialize)dgvSelesai).EndInit();
             ResumeLayout(false);
@@ -318,25 +362,27 @@ namespace AppPerpustakaan
         private Label lblJudul;
         private Label lblSub;
         private Panel pnlHeader;
-        private Panel pnlBody;
-        private Panel pnlKartuWrap;
+        private TableLayoutPanel tblTop;
         private RoundedPanel pnlKartu;
-        private TableLayoutPanel tblTarget;
-        private FlowLayoutPanel flowInput;
-        private Label lblTargetBuku;
-        private InputBox txtTargetBuku;
-        private RoundedButton btnSimpanTarget;
         private Label lblProgres;
-        private SlimProgress progressBarTarget;
+        private RingProgress ringTarget;
         private Label lblPersen;
         private Label lblSisa;
-        private Panel pnlSelesaiWrap;
+        private SlimProgress progressBarTarget;
+        private RoundedPanel pnlFormCard;
+        private Label lblFormHeading;
+        private Label lblTargetBuku;
+        private InputBox txtTargetBuku;
+        private Label lblPace;
+        private RoundedButton btnSimpanTarget;
         private RoundedPanel pnlSelesai;
-        private DataGridView dgvSelesai;
-        private DataGridViewTextBoxColumn colJudul;
-        private DataGridViewTextBoxColumn colPenulis;
-        private DataGridViewTextBoxColumn colTanggal;
-        private Label lblKosong;
         private Label lblSelesaiJudul;
+        private DataGridView dgvSelesai;
+        private DataGridViewTextBoxColumn colId;
+        private DataGridViewTextBoxColumn colJudul;
+        private DataGridViewTextBoxColumn colTanggal;
+        private DataGridViewTextBoxColumn colStatus;
+        private DataGridViewTextBoxColumn colBuka;
+        private Label lblKosong;
     }
 }

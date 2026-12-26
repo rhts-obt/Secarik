@@ -1,117 +1,271 @@
 // ============================================================================
 // FILE        : UC_Target.cs
-// PERAN       : Tab 3 Menu Utama — Pelacakan Target Membaca Tahunan.
-//               Menghitung persentase capaian, saran laju baca bulanan (reading
-//               pace), serta menampilkan daftar buku yang selesai tahun ini.
+// PERAN       : Halaman Target Membaca (05-Target.png) — menampilkan progres
+//               tahunan berbentuk cincin (RingProgress) + SlimProgress, sisa
+//               buku, saran laju baca bulanan, input target 1–1000, serta
+//               daftar buku yang selesai dibaca tahun berjalan.
 // DESAIN UI   : UC_Target.Designer.cs
-// DAFTAR ISI  :
-//   1. Konstruktor & Load      : Filter input angka saja (KeyPress), shortcut Enter (KeyDown)
-//   2. MuatUlang()             : Hitung progres target, reading pace, & isi tabel buku selesai
-//   3. btnSimpanTarget_Click() : Validasi target (1–1000) dan simpan ke tabel Settings
-// TERKAIT     : DatabaseHelper.cs, Theme.cs, UC_MenuUtama.cs
+// TERKAIT     : DatabaseHelper.cs, Theme.cs, FormDetailBuku.cs
 // ============================================================================
-
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace AppPerpustakaan
 {
     /// <summary>Modul pengaturan dan pemantauan progres target membaca tahunan.</summary>
     public partial class UC_Target : UserControl
     {
-        // ==================== 1. KONSTRUKTOR & VALIDASI KEYBOARD ====================
+        private bool _subscribed;
+        private bool _disposing;
+        private bool _wasHidden;
+        private List<Ebook> _bukuSelesai = new();
+
+        private bool TidakAktif => Theme.IsDesignMode || _disposing || Disposing || IsDisposed;
 
         public UC_Target()
         {
             InitializeComponent();
             if (Theme.IsDesignMode) return;
 
-            Theme.StyleGrid(dgvSelesai);
-            lblTargetBuku.Text = $"Target Jumlah Buku Tahun {DateTime.Now.Year} :";
+            SiapkanTabelSelesai();
 
-            // Batasi input kotak target hanya menerima angka dan tombol kontrol (Backspace, dll.)
             txtTargetBuku.Inner.KeyPress += (s, e) =>
             {
                 if (!char.IsControl(e.KeyChar) && !char.IsDigit(e.KeyChar)) e.Handled = true;
             };
-            // Menekan Enter langsung menyimpan target (SuppressKeyPress meredam bunyi beep Windows)
             txtTargetBuku.Inner.KeyDown += (s, e) =>
             {
-                if (e.KeyCode == Keys.Enter) { e.SuppressKeyPress = true; btnSimpanTarget_Click(s, EventArgs.Empty); }
+                if (e.KeyCode == Keys.Enter)
+                {
+                    e.SuppressKeyPress = true;
+                    btnSimpanTarget_Click(s, EventArgs.Empty);
+                }
+                else if (e.KeyCode is Keys.Up or Keys.Down)
+                {
+                    e.SuppressKeyPress = true;
+                    int cur = int.TryParse(txtTargetBuku.Text.Trim(), out int v) ? v : 0;
+                    int next = e.KeyCode == Keys.Up ? Math.Clamp(cur + 1, 1, 1000) : Math.Clamp(Math.Max(1, cur - 1), 1, 1000);
+                    txtTargetBuku.Text = next.ToString();
+                    txtTargetBuku.Inner.SelectionStart = txtTargetBuku.Text.Length;
+                }
             };
 
-            VisibleChanged += (s, e) => { if (Visible) MuatUlang(); };
+            AppEvents.DataChanged += OnDataChanged;
+            _subscribed = true;
+
+            VisibleChanged += (s, e) =>
+            {
+                if (TidakAktif) return;
+                if (!Visible) _wasHidden = true;
+                else if (_wasHidden && Parent != null)
+                {
+                    _wasHidden = false;
+                    MuatUlang();
+                }
+            };
+            TataUlangKartuKiri();
+            TataUlangKartuKanan();
+        }
+
+        private void UnsubscribeEvents()
+        {
+            _disposing = true;
+            if (_subscribed)
+            {
+                AppEvents.DataChanged -= OnDataChanged;
+                _subscribed = false;
+            }
+        }
+
+        private void OnDataChanged()
+        {
+            if (TidakAktif || !IsHandleCreated) return;
+            if (Visible && Parent != null) MuatUlang();
         }
 
         private void UC_Target_Load(object? sender, EventArgs e)
         {
-            MuatUlang();
+            if (!TidakAktif) MuatUlang();
         }
 
-        // ==================== 2. KALKULASI PROGRES & LAJU BACA ====================
+        private void SiapkanTabelSelesai()
+        {
+            Theme.StyleGrid(dgvSelesai);
+            dgvSelesai.ColumnHeadersVisible = false;
+            dgvSelesai.RowTemplate.Height = Theme.S(this, 60);
+            colTanggal.DefaultCellStyle.ForeColor = Theme.Muted;
 
-        /// <summary>
-        /// Menghitung ulang persentase capaian target dan saran jumlah buku per bulan
-        /// berdasarkan daftar buku berstatus "Selesai" di tahun berjalan.
-        /// </summary>
+            dgvSelesai.CellPainting += (s, e) =>
+            {
+                if (e.RowIndex < 0 || e.RowIndex >= _bukuSelesai.Count || e.Graphics == null) return;
+                var b = _bukuSelesai[e.RowIndex];
+                var g = e.Graphics;
+                e.PaintBackground(e.ClipBounds, true);
+                if (e.RowIndex > 0)
+                {
+                    using var lp = new Pen(Theme.Border);
+                    g.DrawLine(lp, e.CellBounds.Left, e.CellBounds.Top, e.CellBounds.Right, e.CellBounds.Top);
+                }
+
+                if (e.ColumnIndex == colJudul.Index)
+                {
+                    int cw = Theme.S(this, 30);
+                    int ch = Theme.S(this, 42);
+                    var coverRect = new Rectangle(e.CellBounds.X + Theme.S(this, 4),
+                        e.CellBounds.Y + (e.CellBounds.Height - ch) / 2, cw, ch);
+                    BookCoverRenderer.DrawCover(g, coverRect, b.Judul, b.Penulis);
+
+                    int tx = coverRect.Right + Theme.S(this, 14);
+                    int tw = Math.Max(40, e.CellBounds.Right - tx - Theme.S(this, 10));
+                    const TextFormatFlags tf = TextFormatFlags.Left | TextFormatFlags.VerticalCenter |
+                                               TextFormatFlags.SingleLine | TextFormatFlags.EndEllipsis |
+                                               TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix;
+
+                    TextRenderer.DrawText(g, b.Judul, Theme.BodyMedium,
+                        new Rectangle(tx, e.CellBounds.Y + Theme.S(this, 10), tw, Theme.S(this, 21)), Theme.Ink, tf);
+                    TextRenderer.DrawText(g, b.Penulis, Theme.Small,
+                        new Rectangle(tx, e.CellBounds.Y + Theme.S(this, 31), tw, Theme.S(this, 19)), Theme.Muted, tf);
+                    e.Handled = true;
+                }
+                else if (e.ColumnIndex == colStatus.Index)
+                {
+                    Size sz = Theme.MeasureStatusBadge(this, "Selesai");
+                    var pr = new Rectangle(e.CellBounds.X + Theme.S(this, 4),
+                        e.CellBounds.Y + (e.CellBounds.Height - sz.Height) / 2, sz.Width, sz.Height);
+                    Theme.DrawStatusBadge(g, this, "Selesai", pr);
+                    e.Handled = true;
+                }
+                else if (e.ColumnIndex == colBuka.Index)
+                {
+                    int isz = Theme.S(this, 16);
+                    var ir = new Rectangle(e.CellBounds.Right - isz - Theme.S(this, 8),
+                        e.CellBounds.Y + (e.CellBounds.Height - isz) / 2, isz, isz);
+                    UiIcons.Draw(g, IconKind.ArrowUpRight, ir, Theme.Ink, 1.7f);
+                    e.Handled = true;
+                }
+            };
+
+            dgvSelesai.CellMouseEnter += (s, e) =>
+            {
+                dgvSelesai.Cursor = e.RowIndex >= 0 ? Cursors.Hand : Cursors.Default;
+            };
+            dgvSelesai.CellClick += (s, e) =>
+            {
+                if (e.RowIndex >= 0 && e.RowIndex < _bukuSelesai.Count)
+                    BukuActionHelper.BukaDetailBuku(this, _bukuSelesai[e.RowIndex].Id);
+            };
+            dgvSelesai.CellDoubleClick += (s, e) =>
+            {
+                if (e.RowIndex >= 0 && e.RowIndex < _bukuSelesai.Count)
+                    BukuActionHelper.BukaPembacaPdf(this, _bukuSelesai[e.RowIndex].Id);
+            };
+        }
+
+        private void pnlKartu_Resize(object? sender, EventArgs e) => TataUlangKartuKiri();
+        private void pnlFormCard_Resize(object? sender, EventArgs e) => TataUlangKartuKanan();
+
+        private void TataUlangKartuKiri()
+        {
+            int pad = Theme.S(this, 26);
+            lblProgres.Location = new Point(pad, Theme.S(this, 20));
+
+            int ringSz = Math.Min(Theme.S(this, 146), Math.Max(90, pnlKartu.Height - Theme.S(this, 86)));
+            ringTarget.SetBounds(pad + Theme.S(this, 14), Theme.S(this, 62), ringSz, ringSz);
+
+            int rx = ringTarget.Right + Theme.S(this, 30);
+            int rw = Math.Max(100, pnlKartu.Width - rx - pad);
+            lblPersen.SetBounds(rx, Theme.S(this, 80), rw, Theme.S(this, 40));
+            lblSisa.SetBounds(rx, Theme.S(this, 122), rw, Theme.S(this, 26));
+            progressBarTarget.SetBounds(rx, Theme.S(this, 158), Math.Min(rw, Theme.S(this, 360)), Theme.S(this, 18));
+        }
+
+        private void TataUlangKartuKanan()
+        {
+            int pad = Theme.S(this, 26);
+            int w = Math.Max(120, pnlFormCard.Width - pad * 2);
+            lblFormHeading.Location = new Point(pad, Theme.S(this, 20));
+            lblTargetBuku.Location = new Point(pad, Theme.S(this, 56));
+            txtTargetBuku.SetBounds(pad, Theme.S(this, 82), w, Theme.S(this, 42));
+            lblPace.SetBounds(pad, Theme.S(this, 134), w, Theme.S(this, 24));
+            btnSimpanTarget.SetBounds(pad, Theme.S(this, 172), w, Theme.S(this, 42));
+        }
+
+        /// <summary>Menghitung ulang progres cincin, bar horizontal, laju baca bulanan, dan daftar buku selesai.</summary>
         public void MuatUlang()
         {
-            if (Theme.IsDesignMode) return;
+            if (TidakAktif) return;
             try
             {
                 int tahun = DateTime.Now.Year;
                 int target = DatabaseHelper.GetTarget(tahun);
-                var selesai = DatabaseHelper.GetFinishedBooks(tahun);
-                int jumlah = selesai.Count;
+                _bukuSelesai = DatabaseHelper.GetFinishedBooks(tahun);
+                int jumlah = _bukuSelesai.Count;
 
-                // Jangan menimpa angka di kotak teks jika pengguna sedang aktif mengetik di dalamnya
+                lblProgres.Text = $"Target tahunan {tahun}";
+
                 if (!txtTargetBuku.Inner.Focused)
                     txtTargetBuku.Text = target > 0 ? target.ToString() : "";
 
                 if (target > 0)
                 {
-                    int persen = Math.Min(100, (int)Math.Round(jumlah * 100.0 / target));
-                    progressBarTarget.Value = persen;
-                    // Warna progress berubah ke aksen Terracotta saat target tercapai (100%)
-                    progressBarTarget.FillColor = persen >= 100 ? Theme.Accent : Theme.Primary;
-                    lblPersen.Text = $"{jumlah}/{target} Buku ({persen}%)";
+                    // Batasi indikator visual 0–100% tanpa mengubah angka jumlah aktual
+                    int persenVisual = Math.Clamp((int)Math.Round(jumlah * 100.0 / target), 0, 100);
+                    Color warnaAktif = jumlah >= target ? Theme.Accent : Theme.Primary;
+
+                    ringTarget.Value = persenVisual;
+                    ringTarget.CenterText = $"{persenVisual}%";
+                    ringTarget.RingColor = warnaAktif;
+
+                    progressBarTarget.Value = persenVisual;
+                    progressBarTarget.FillColor = warnaAktif;
+
+                    lblPersen.Text = $"{jumlah} dari {target} buku";
 
                     int sisa = target - jumlah;
-                    if (sisa <= 0)
+                    if (sisa == 0)
                     {
-                        lblSisa.Text = "Selamat! Target tahun ini sudah tercapai. 🎉";
+                        lblSisa.Text = "Selamat! Target membaca tahun ini sudah tercapai.";
+                        lblPace.Text = "Saran bulan ini   ·   Target tahunan telah terpenuhi";
+                    }
+                    else if (sisa < 0)
+                    {
+                        lblSisa.Text = $"Target terlampaui (+{-sisa} buku di atas target tahun ini).";
+                        lblPace.Text = "Saran bulan ini   ·   Target tahunan telah terlampaui";
                     }
                     else
                     {
-                        // +1 mengikutsertakan bulan berjalan (minimal 1 di bulan Desember agar bebas division by zero)
                         int bulanSisa = 12 - DateTime.Now.Month + 1;
-                        // Dibulatkan ke atas 1 desimal agar laju baca tidak meremehkan kebutuhan target
                         double perBulan = Math.Ceiling(sisa / (double)bulanSisa * 10) / 10;
-                        lblSisa.Text = $"Sisa {sisa} buku lagi. Dengan {bulanSisa} bulan tersisa, kamu perlu menyelesaikan ± {perBulan:0.#} buku per bulan.";
+                        lblSisa.Text = $"{sisa} buku lagi untuk mencapai target.";
+                        lblPace.Text = $"Saran bulan ini   ·   Selesaikan {perBulan:0.#} buku ({bulanSisa} bln tersisa)";
                     }
                 }
                 else
                 {
+                    ringTarget.Value = 0;
+                    ringTarget.CenterText = "0%";
+                    ringTarget.RingColor = Theme.Primary;
+
                     progressBarTarget.Value = 0;
                     progressBarTarget.FillColor = Theme.Primary;
-                    lblPersen.Text = $"{jumlah}/0 Buku (0%)";
+
+                    lblPersen.Text = $"{jumlah} buku selesai";
                     lblSisa.Text = "Atur target tahunanmu untuk mulai melacak progres.";
+                    lblPace.Text = "Masukkan angka target antara 1 dan 1000 buku";
                 }
 
-                // Tampilkan daftar buku yang sudah selesai dibaca tahun ini
                 dgvSelesai.Rows.Clear();
-                foreach (var b in selesai)
-                    dgvSelesai.Rows.Add(b.Judul, b.Penulis, Theme.FormatTanggal(b.TanggalSelesai ?? b.TanggalDitambahkan));
+                foreach (var b in _bukuSelesai)
+                {
+                    int r = dgvSelesai.Rows.Add(
+                        b.Id,
+                        b.Judul,
+                        Theme.FormatTanggal(b.TanggalSelesai ?? b.TanggalDitambahkan),
+                        "Selesai",
+                        "");
+                    dgvSelesai.Rows[r].Cells[colJudul.Index].ToolTipText = $"{b.Judul} — {b.Penulis}";
+                }
                 dgvSelesai.ClearSelection();
-                lblKosong.Visible = selesai.Count == 0;
-                dgvSelesai.Visible = selesai.Count > 0;
+                lblKosong.Visible = _bukuSelesai.Count == 0;
+                dgvSelesai.Visible = _bukuSelesai.Count > 0;
             }
             catch (Exception ex)
             {
@@ -119,9 +273,6 @@ namespace AppPerpustakaan
             }
         }
 
-        // ==================== 3. SIMPAN TARGET TAHUNAN ====================
-
-        /// <summary>Memvalidasi rentang target (1–1000), menyimpannya ke tabel Settings, dan menyegarkan tampilan.</summary>
         private void btnSimpanTarget_Click(object? sender, EventArgs e)
         {
             if (!int.TryParse(txtTargetBuku.Text.Trim(), out int target) || target <= 0 || target > 1000)
@@ -134,6 +285,7 @@ namespace AppPerpustakaan
 
             try
             {
+                // SetTarget memicu AppEvents.RaiseDataChanged() sehingga Beranda ikut tersinkron otomatis
                 DatabaseHelper.SetTarget(DateTime.Now.Year, target);
             }
             catch (Exception ex)
@@ -142,7 +294,6 @@ namespace AppPerpustakaan
                 return;
             }
             MuatUlang();
-            MessageBox.Show("Target membaca berhasil disimpan.", "Sukses", MessageBoxButtons.OK, MessageBoxIcon.Information);
         }
     }
 }

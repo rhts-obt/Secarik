@@ -1,69 +1,148 @@
 // ============================================================================
 // FILE        : UC_Grafik.cs
-// PERAN       : Tab 4 Menu Utama — Visualisasi Statistik & Knowledge Graph
-//               interaktif secara 100% offline di dalam Microsoft Edge WebView2.
+// PERAN       : Halaman Statistik & Pengetahuan (06-Statistik.png &
+//               07-Knowledge-Graph.png). Menggabungkan switcher segmen
+//               WinForms (Statistik / Knowledge Graph), filter periode,
+//               visualisasi HTML offline di WebView2, serta kendali perbesar
+//               dan kembalikan area Knowledge Graph.
 // DESAIN UI   : UC_Grafik.Designer.cs
-// DAFTAR ISI  :
-//   1. State & Konstruktor : Filter periode (Bulan Ini, Tahun Ini, Semua Waktu) & VisibleChanged
-//   2. MuatUlang()         : Antrean re-entrancy, RebuildGraph, hitung statistik, render HTML
-//   3. SiapkanWebAsync()   : Inisialisasi shared WebView2, hardening UI, & bridge pesan JS → C#
-// TERKAIT     : DatabaseHelper.cs, GrafikHtml.cs, WebViewHelper.cs, UC_MenuUtama.cs
+// TERKAIT     : DatabaseHelper.cs, GrafikHtml.cs, WebViewHelper.cs, Form1.cs
 // ============================================================================
-
-using System;
-using System.Collections.Generic;
-using System.ComponentModel;
-using System.Data;
-using System.Drawing;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-using System.Windows.Forms;
 
 namespace AppPerpustakaan
 {
     /// <summary>Host WebView2 untuk menampilkan halaman Statistik Koleksi dan Knowledge Graph interaktif.</summary>
     public partial class UC_Grafik : UserControl
     {
-        // ==================== 1. STATE & KONSTRUKTOR ====================
-
-        // Mekanisme antrean re-entrancy asinkron agar pemanggilan MuatUlang() beruntun tidak saling tumpang tindih
         private bool _memuat;
         private bool _perluUlang;
         private bool _webSiap;
-        // Menyimpan tab terakhir di dalam HTML ("stat" atau "graph") agar tidak reset saat filter periode diubah
+        private bool _subscribed;
+        private bool _disposing;
+        private bool _wasHidden;
+        private bool _expandedGraph;
         private string _view = "stat";
 
-        public UC_Grafik()
+        private bool TidakAktif => Theme.IsDesignMode || _disposing || Disposing || IsDisposed;
+
+        public UC_Grafik() : this(null)
         {
+        }
+
+        public UC_Grafik(string? initialView)
+        {
+            if (initialView == "graph" || initialView == "stat")
+                _view = initialView;
+
             InitializeComponent();
             if (Theme.IsDesignMode) return;
 
-            cmbPriode.Items.Add("Bulan Ini");
-            cmbPriode.Items.Add("Tahun Ini");
-            cmbPriode.Items.Add("Semua Waktu");
-            cmbPriode.SelectedIndex = 1; // Default: Tahun Ini
+            cmbPriode.Items.Add("Bulan ini");
+            cmbPriode.Items.Add("Tahun ini");
+            cmbPriode.Items.Add("Semua waktu");
+            cmbPriode.SelectedIndex = 1;
             cmbPriode.Inner.SelectedIndexChanged += (s, e) => MuatUlang();
 
-            // WebView2 hanya dapat diinisialisasi saat kontrol benar-benar tampil (memiliki HWND aktif)
-            VisibleChanged += (s, e) => { if (Visible) MuatUlang(); };
+            btnSegStat.Click += (s, e) => AlihkanMode("stat");
+            btnSegGraph.Click += (s, e) => AlihkanMode("graph");
+            SinkronkanTombolSegmen();
+
+            AppEvents.DataChanged += OnDataChanged;
+            _subscribed = true;
+
+            VisibleChanged += (s, e) =>
+            {
+                if (TidakAktif) return;
+                if (!Visible)
+                {
+                    _wasHidden = true;
+                    if (_expandedGraph) AturPerbesarGraf(false);
+                }
+                else if (_wasHidden && Parent != null)
+                {
+                    _wasHidden = false;
+                    MuatUlang();
+                }
+            };
+        }
+
+        private void UnsubscribeEvents()
+        {
+            _disposing = true;
+            if (_subscribed)
+            {
+                AppEvents.DataChanged -= OnDataChanged;
+                _subscribed = false;
+            }
+        }
+
+        private void OnDataChanged()
+        {
+            if (TidakAktif || !IsHandleCreated) return;
+            if (Visible && Parent != null) MuatUlang();
         }
 
         private void UC_Grafik_Load(object? sender, EventArgs e)
         {
-
+            if (!TidakAktif)
+                MuatUlang();
         }
 
-        // ==================== 2. PEMUATAN DATA & RENDER HTML OFFLINE ====================
+        private void SinkronkanTombolSegmen()
+        {
+            bool isGraph = _view == "graph";
+            btnSegStat.Selected = !isGraph;
+            btnSegGraph.Selected = isGraph;
+            pnlFilterRight.Visible = !isGraph;
+        }
 
-        /// <summary>
-        /// Membangun ulang tabel Knowledge Graph, menghitung statistik sesuai filter periode,
-        /// merakit HTML offline via GrafikHtml.Build(), lalu menampilkannya ke WebView2.
-        /// </summary>
+        private async void AlihkanMode(string mode)
+        {
+            if (_view == mode) return;
+            _view = mode;
+            if (_view != "graph" && _expandedGraph)
+                AturPerbesarGraf(false);
+
+            SinkronkanTombolSegmen();
+
+            if (_webSiap && webView.CoreWebView2 != null && !lblPlaceholderGrafik.Visible)
+            {
+                try
+                {
+                    await webView.CoreWebView2.ExecuteScriptAsync($"window.setSecarikView('{_view}');");
+                    return;
+                }
+                catch { }
+            }
+            MuatUlang();
+        }
+
+        /// <summary>Memperbesar area Knowledge Graph memenuhi ruang jendela atau mengembalikannya ke ukuran normal.</summary>
+        private async void AturPerbesarGraf(bool expand)
+        {
+            _expandedGraph = expand;
+            pnlHeader.Visible = !expand;
+            pnlToolbar.Visible = !expand;
+            int padX = Theme.S(this, expand ? 16 : Theme.PageMarginX);
+            int padY = Theme.S(this, expand ? 14 : 18);
+            Padding = new Padding(padX, padY, padX, padY);
+            (FindForm() as Form1)?.SetChromeExpanded(expand);
+
+            if (_webSiap && webView.CoreWebView2 != null)
+            {
+                try
+                {
+                    string arg = expand ? "true" : "false";
+                    await webView.CoreWebView2.ExecuteScriptAsync($"if(window.setExpandedState)window.setExpandedState({arg});");
+                }
+                catch { }
+            }
+        }
+
+        /// <summary>Membangun ulang Knowledge Graph, menghitung statistik sesuai periode asli, dan merendernya di WebView2.</summary>
         public async void MuatUlang()
         {
-            if (Theme.IsDesignMode) return;
-            // Jika sedang memuat, tandai _perluUlang agar diulang otomatis segera setelah selesai
+            if (TidakAktif) return;
             if (_memuat) { _perluUlang = true; return; }
 
             _memuat = true;
@@ -72,14 +151,14 @@ namespace AppPerpustakaan
                 do
                 {
                     _perluUlang = false;
+                    if (TidakAktif) return;
 
-                    // Tentukan batas awal tanggal statistik sesuai pilihan dropdown periode
                     DateTime sekarang = DateTime.Now;
                     DateTime? dari = cmbPriode.SelectedIndex switch
                     {
-                        0 => new DateTime(sekarang.Year, sekarang.Month, 1), // Bulan Ini
-                        1 => new DateTime(sekarang.Year, 1, 1),              // Tahun Ini
-                        _ => null                                            // Semua Waktu
+                        0 => new DateTime(sekarang.Year, sekarang.Month, 1), // Bulan ini
+                        1 => new DateTime(sekarang.Year, 1, 1),              // Tahun ini
+                        _ => null                                            // Semua waktu
                     };
 
                     DatabaseHelper.RebuildGraph();
@@ -88,14 +167,25 @@ namespace AppPerpustakaan
                     string html = GrafikHtml.Build(statistik, graf, cmbPriode.Inner.Text, _view);
 
                     await SiapkanWebAsync();
+                    if (TidakAktif || webView.CoreWebView2 == null) return;
                     webView.NavigateToString(html);
                     lblPlaceholderGrafik.Visible = false;
+
+                    if (_expandedGraph)
+                    {
+                        try
+                        {
+                            await webView.CoreWebView2.ExecuteScriptAsync("if(window.setExpandedState)window.setExpandedState(true);");
+                        }
+                        catch { }
+                    }
                 }
                 while (_perluUlang);
             }
             catch (Exception ex)
             {
-                lblPlaceholderGrafik.Text = "Grafik tidak dapat ditampilkan.\n\n" + ex.Message +
+                if (TidakAktif) return;
+                lblPlaceholderGrafik.Text = "Statistik & graf tidak dapat ditampilkan.\n\n" + ex.Message +
                     "\n\nPastikan Microsoft Edge WebView2 Runtime sudah terpasang.";
                 lblPlaceholderGrafik.Visible = true;
             }
@@ -105,12 +195,6 @@ namespace AppPerpustakaan
             }
         }
 
-        // ==================== 3. INISIALISASI, HARDENING & BRIDGE JS → C# ====================
-
-        /// <summary>
-        /// Menyiapkan CoreWebView2 sekali pakai (shared environment), menonaktifkan menu klik kanan/DevTools,
-        /// serta mendengarkan pesan postMessage dari JavaScript untuk mengingat tab aktif.
-        /// </summary>
         private async Task SiapkanWebAsync()
         {
             if (_webSiap && webView.CoreWebView2 != null) return;
@@ -119,15 +203,40 @@ namespace AppPerpustakaan
             await webView.EnsureCoreWebView2Async(env);
             if (webView.CoreWebView2 == null) return;
 
-            // Hardening agar tampilan terasa seperti komponen desktop native, bukan browser
             webView.CoreWebView2.Settings.AreDefaultContextMenusEnabled = false;
             webView.CoreWebView2.Settings.IsStatusBarEnabled = false;
             webView.CoreWebView2.Settings.AreDevToolsEnabled = false;
             webView.CoreWebView2.WebMessageReceived += (s, e) =>
             {
-                // Mengingat tab terakhir (Statistik / Knowledge Graph) agar tidak kembali ke awal saat dimuat ulang
                 string? pesan = e.TryGetWebMessageAsString();
-                if (pesan == "stat" || pesan == "graph") _view = pesan;
+                if (pesan == "stat" || pesan == "graph")
+                {
+                    _view = pesan;
+                    SinkronkanTombolSegmen();
+                }
+                else if (pesan == "toggle-expand")
+                {
+                    AturPerbesarGraf(!_expandedGraph);
+                }
+                else if (pesan == "collapse" && _expandedGraph)
+                {
+                    AturPerbesarGraf(false);
+                }
+                else if (pesan != null && pesan.StartsWith("open-note:", StringComparison.Ordinal))
+                {
+                    if (int.TryParse(pesan["open-note:".Length..], out int noteId))
+                    {
+                        if (_expandedGraph) AturPerbesarGraf(false);
+                        (FindForm() as Form1)?.BukaCatatan(pilihCatatanId: noteId);
+                    }
+                }
+                else if (pesan != null && pesan.StartsWith("open-book:", StringComparison.Ordinal))
+                {
+                    if (int.TryParse(pesan["open-book:".Length..], out int bookId))
+                    {
+                        BukuActionHelper.BukaDetailBuku(this, bookId);
+                    }
+                }
             };
             _webSiap = true;
         }

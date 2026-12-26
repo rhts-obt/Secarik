@@ -47,7 +47,7 @@ namespace AppPerpustakaan
             // 
             // tabPage4
             // 
-            tabPage4.BackColor = Color.FromArgb(251, 249, 245);
+            tabPage4.BackColor = Color.FromArgb(243, 241, 235);
             tabPage4.Location = new Point(4, 5);
             tabPage4.Name = "tabPage4";
             tabPage4.Size = new Size(868, 570);
@@ -56,7 +56,7 @@ namespace AppPerpustakaan
             // 
             // tabPage3
             // 
-            tabPage3.BackColor = Color.FromArgb(251, 249, 245);
+            tabPage3.BackColor = Color.FromArgb(243, 241, 235);
             tabPage3.Location = new Point(4, 5);
             tabPage3.Name = "tabPage3";
             tabPage3.Size = new Size(868, 570);
@@ -65,7 +65,7 @@ namespace AppPerpustakaan
             // 
             // tabPage2
             // 
-            tabPage2.BackColor = Color.FromArgb(251, 249, 245);
+            tabPage2.BackColor = Color.FromArgb(243, 241, 235);
             tabPage2.Location = new Point(4, 5);
             tabPage2.Name = "tabPage2";
             tabPage2.Size = new Size(868, 570);
@@ -74,7 +74,7 @@ namespace AppPerpustakaan
             // 
             // tabPage1
             // 
-            tabPage1.BackColor = Color.FromArgb(251, 249, 245);
+            tabPage1.BackColor = Color.FromArgb(243, 241, 235);
             tabPage1.Location = new Point(4, 5);
             tabPage1.Name = "tabPage1";
             tabPage1.Size = new Size(868, 570);
@@ -151,7 +151,7 @@ namespace AppPerpustakaan
             // 
             // pnlTabLine
             // 
-            pnlTabLine.BackColor = Color.FromArgb(228, 223, 213);
+            pnlTabLine.BackColor = Color.FromArgb(227, 229, 220);
             pnlTabLine.Dock = DockStyle.Bottom;
             pnlTabLine.Location = new Point(0, 51);
             pnlTabLine.Name = "pnlTabLine";
@@ -160,7 +160,7 @@ namespace AppPerpustakaan
             // 
             // pnlTabs
             // 
-            pnlTabs.BackColor = Color.FromArgb(251, 249, 245);
+            pnlTabs.BackColor = Color.FromArgb(243, 241, 235);
             pnlTabs.Controls.Add(flowTabs);
             pnlTabs.Controls.Add(pnlTabLine);
             pnlTabs.Dock = DockStyle.Top;
@@ -173,7 +173,7 @@ namespace AppPerpustakaan
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            BackColor = Color.FromArgb(251, 249, 245);
+            BackColor = Color.FromArgb(243, 241, 235);
             Controls.Add(tabControl1);
             Controls.Add(pnlTabs);
             Name = "UC_MenuUtama";

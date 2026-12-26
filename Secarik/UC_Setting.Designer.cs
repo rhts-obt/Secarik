@@ -13,6 +13,7 @@ namespace AppPerpustakaan
         /// <param name="disposing">true if managed resources should be disposed; otherwise, false.</param>
         protected override void Dispose(bool disposing)
         {
+            UnsubscribeEvents();
             if (disposing && (components != null))
             {
                 components.Dispose();
@@ -28,66 +29,68 @@ namespace AppPerpustakaan
         /// </summary>
         private void InitializeComponent()
         {
+            components = new System.ComponentModel.Container();
+            tipSetting = new ToolTip(components);
             lblHeader = new Label();
             lblSub = new Label();
             pnlHeader = new Panel();
-            pnlBody = new Panel();
-            pnlKiri = new Panel();
-            txtNamaTag = new RoundedPanel();
-            tblKategori = new TableLayoutPanel();
+            tblMain = new TableLayoutPanel();
+            pnlKategoriCard = new RoundedPanel();
             lblJudulKartu = new Label();
-            lblKategoriBaru = new Label();
             pnlInputBar = new Panel();
             textnamaTag = new InputBox();
             pnlTambahWrap = new Panel();
             btnTambahTag = new RoundedButton();
-            lblDaftarKategori = new Label();
-            pnlListWrap = new RoundedPanel();
+            pnlDivider = new Panel();
             lstDaftarTag = new ListBox();
-            pnlHapusWrap = new Panel();
-            btnHapusTag = new RoundedButton();
-            pnlKanan = new Panel();
+            tblRight = new TableLayoutPanel();
             pnlInfoDb = new RoundedPanel();
             lblDbTitle = new Label();
             lblDbLokasi = new Label();
-            txtDbPath = new InputBox();
-            lblDbInfo = new Label();
+            lblDbPathValue = new Label();
             btnBukaFolderDb = new RoundedButton();
+            btnCadangkanDb = new RoundedButton();
+            btnPulihkanDb = new RoundedButton();
+            pnlAboutCard = new RoundedPanel();
+            pnlAboutBrand = new Panel();
+            lblAboutDesc = new Label();
+            pnlAboutFooter = new Panel();
+            lblTechStack = new Label();
+            btnPanduan = new RoundedButton();
             pnlHeader.SuspendLayout();
-            pnlBody.SuspendLayout();
-            pnlKiri.SuspendLayout();
-            txtNamaTag.SuspendLayout();
-            tblKategori.SuspendLayout();
+            tblMain.SuspendLayout();
+            pnlKategoriCard.SuspendLayout();
             pnlInputBar.SuspendLayout();
             pnlTambahWrap.SuspendLayout();
-            pnlListWrap.SuspendLayout();
-            pnlHapusWrap.SuspendLayout();
-            pnlKanan.SuspendLayout();
+            tblRight.SuspendLayout();
             pnlInfoDb.SuspendLayout();
+            pnlAboutCard.SuspendLayout();
+            pnlAboutFooter.SuspendLayout();
             SuspendLayout();
             // 
             // lblHeader
             // 
             lblHeader.Dock = DockStyle.Top;
-            lblHeader.Font = new Font("Georgia", 21F, FontStyle.Bold);
-            lblHeader.ForeColor = Color.FromArgb(35, 32, 29);
+            lblHeader.Font = new Font("Georgia", 22.5F);
+            lblHeader.ForeColor = Color.FromArgb(37, 44, 38);
             lblHeader.Location = new Point(0, 0);
             lblHeader.Name = "lblHeader";
-            lblHeader.Size = new Size(890, 48);
+            lblHeader.Size = new Size(1208, 40);
             lblHeader.TabIndex = 0;
-            lblHeader.Text = "Pengaturan Secarik";
+            lblHeader.Text = "Pengaturan";
             lblHeader.TextAlign = ContentAlignment.MiddleLeft;
+            lblHeader.Click += lblHeader_Click;
             // 
             // lblSub
             // 
             lblSub.Dock = DockStyle.Top;
             lblSub.Font = new Font("Segoe UI", 9.75F);
-            lblSub.ForeColor = Color.FromArgb(110, 103, 95);
-            lblSub.Location = new Point(0, 48);
+            lblSub.ForeColor = Color.FromArgb(104, 116, 106);
+            lblSub.Location = new Point(0, 40);
             lblSub.Name = "lblSub";
-            lblSub.Size = new Size(890, 26);
+            lblSub.Size = new Size(1208, 24);
             lblSub.TabIndex = 1;
-            lblSub.Text = "Kelola daftar kategori koleksi buku dan informasi penyimpanan database lokal.";
+            lblSub.Text = "Kelola kategori dan informasi aplikasi.";
             lblSub.TextAlign = ContentAlignment.MiddleLeft;
             // 
             // pnlHeader
@@ -95,303 +98,341 @@ namespace AppPerpustakaan
             pnlHeader.Controls.Add(lblSub);
             pnlHeader.Controls.Add(lblHeader);
             pnlHeader.Dock = DockStyle.Top;
-            pnlHeader.Location = new Point(28, 24);
+            pnlHeader.Location = new Point(36, 18);
             pnlHeader.Name = "pnlHeader";
-            pnlHeader.Size = new Size(890, 80);
+            pnlHeader.Padding = new Padding(0, 0, 0, 12);
+            pnlHeader.Size = new Size(1208, 76);
             pnlHeader.TabIndex = 1;
             // 
-            // pnlBody
+            // tblMain
             // 
-            pnlBody.Controls.Add(pnlKanan);
-            pnlBody.Controls.Add(pnlKiri);
-            pnlBody.Dock = DockStyle.Fill;
-            pnlBody.Location = new Point(28, 104);
-            pnlBody.Name = "pnlBody";
-            pnlBody.Padding = new Padding(0, 10, 0, 0);
-            pnlBody.Size = new Size(890, 552);
-            pnlBody.TabIndex = 0;
+            tblMain.ColumnCount = 2;
+            tblMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+            tblMain.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+            tblMain.Controls.Add(pnlKategoriCard, 0, 0);
+            tblMain.Controls.Add(tblRight, 1, 0);
+            tblMain.Dock = DockStyle.Fill;
+            tblMain.Location = new Point(36, 94);
+            tblMain.Name = "tblMain";
+            tblMain.RowCount = 1;
+            tblMain.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tblMain.Size = new Size(1208, 570);
+            tblMain.TabIndex = 0;
             // 
-            // pnlKiri
+            // pnlKategoriCard
             // 
-            pnlKiri.Controls.Add(txtNamaTag);
-            pnlKiri.Dock = DockStyle.Left;
-            pnlKiri.Location = new Point(0, 10);
-            pnlKiri.Name = "pnlKiri";
-            pnlKiri.Padding = new Padding(0, 0, 20, 0);
-            pnlKiri.Size = new Size(440, 542);
-            pnlKiri.TabIndex = 0;
-            // 
-            // txtNamaTag
-            // 
-            txtNamaTag.Controls.Add(tblKategori);
-            txtNamaTag.Dock = DockStyle.Fill;
-            txtNamaTag.Location = new Point(0, 0);
-            txtNamaTag.Name = "txtNamaTag";
-            txtNamaTag.Padding = new Padding(22, 18, 22, 18);
-            txtNamaTag.Size = new Size(420, 542);
-            txtNamaTag.TabIndex = 0;
-            // 
-            // tblKategori
-            // 
-            tblKategori.ColumnCount = 1;
-            tblKategori.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
-            tblKategori.Controls.Add(lblJudulKartu, 0, 0);
-            tblKategori.Controls.Add(lblKategoriBaru, 0, 1);
-            tblKategori.Controls.Add(pnlInputBar, 0, 2);
-            tblKategori.Controls.Add(lblDaftarKategori, 0, 3);
-            tblKategori.Controls.Add(pnlListWrap, 0, 4);
-            tblKategori.Controls.Add(pnlHapusWrap, 0, 5);
-            tblKategori.Dock = DockStyle.Fill;
-            tblKategori.Location = new Point(22, 18);
-            tblKategori.Name = "tblKategori";
-            tblKategori.RowCount = 6;
-            tblKategori.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
-            tblKategori.RowStyles.Add(new RowStyle(SizeType.Absolute, 28F));
-            tblKategori.RowStyles.Add(new RowStyle(SizeType.Absolute, 46F));
-            tblKategori.RowStyles.Add(new RowStyle(SizeType.Absolute, 34F));
-            tblKategori.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
-            tblKategori.RowStyles.Add(new RowStyle(SizeType.Absolute, 52F));
-            tblKategori.Size = new Size(376, 506);
-            tblKategori.TabIndex = 0;
+            pnlKategoriCard.Controls.Add(lstDaftarTag);
+            pnlKategoriCard.Controls.Add(pnlDivider);
+            pnlKategoriCard.Controls.Add(pnlInputBar);
+            pnlKategoriCard.Controls.Add(lblJudulKartu);
+            pnlKategoriCard.Dock = DockStyle.Fill;
+            pnlKategoriCard.FillColor = Color.FromArgb(255, 254, 250);
+            pnlKategoriCard.Location = new Point(0, 0);
+            pnlKategoriCard.Margin = new Padding(0, 0, 8, 0);
+            pnlKategoriCard.Name = "pnlKategoriCard";
+            pnlKategoriCard.Padding = new Padding(24, 20, 24, 20);
+            pnlKategoriCard.Radius = 16;
+            pnlKategoriCard.Size = new Size(656, 570);
+            pnlKategoriCard.TabIndex = 0;
             // 
             // lblJudulKartu
             // 
-            lblJudulKartu.Dock = DockStyle.Fill;
-            lblJudulKartu.Font = new Font("Georgia", 13F, FontStyle.Bold);
-            lblJudulKartu.ForeColor = Color.FromArgb(30, 77, 59);
-            lblJudulKartu.Margin = new Padding(0);
+            lblJudulKartu.Dock = DockStyle.Top;
+            lblJudulKartu.Font = new Font("Segoe UI Semibold", 13.5F, FontStyle.Bold);
+            lblJudulKartu.ForeColor = Color.FromArgb(37, 44, 38);
+            lblJudulKartu.Height = 36;
+            lblJudulKartu.Location = new Point(24, 20);
             lblJudulKartu.Name = "lblJudulKartu";
             lblJudulKartu.TabIndex = 0;
-            lblJudulKartu.Text = "Manajemen Kategori Buku";
-            lblJudulKartu.TextAlign = ContentAlignment.MiddleLeft;
-            // 
-            // lblKategoriBaru
-            // 
-            lblKategoriBaru.Dock = DockStyle.Fill;
-            lblKategoriBaru.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblKategoriBaru.ForeColor = Color.FromArgb(35, 32, 29);
-            lblKategoriBaru.Margin = new Padding(0);
-            lblKategoriBaru.Name = "lblKategoriBaru";
-            lblKategoriBaru.TabIndex = 1;
-            lblKategoriBaru.Text = "Kategori Baru :";
-            lblKategoriBaru.TextAlign = ContentAlignment.BottomLeft;
+            lblJudulKartu.Text = "Kategori buku";
+            lblJudulKartu.TextAlign = ContentAlignment.TopLeft;
             // 
             // pnlInputBar
             // 
+            pnlInputBar.BackColor = Color.FromArgb(255, 254, 250);
             pnlInputBar.Controls.Add(textnamaTag);
             pnlInputBar.Controls.Add(pnlTambahWrap);
-            pnlInputBar.Dock = DockStyle.Fill;
-            pnlInputBar.Margin = new Padding(0, 4, 0, 0);
+            pnlInputBar.Dock = DockStyle.Top;
+            pnlInputBar.Height = 60;
+            pnlInputBar.Location = new Point(24, 56);
             pnlInputBar.Name = "pnlInputBar";
-            pnlInputBar.TabIndex = 2;
+            pnlInputBar.Padding = new Padding(0, 2, 0, 16);
+            pnlInputBar.TabIndex = 1;
             // 
             // textnamaTag
             // 
             textnamaTag.Dock = DockStyle.Fill;
             textnamaTag.Name = "textnamaTag";
-            textnamaTag.PlaceholderText = "Contoh: Arsitektur Perangkat Lunak";
+            textnamaTag.PlaceholderText = "Nama kategori baru";
             textnamaTag.TabIndex = 0;
+            textnamaTag.TrailingIcon = IconKind.Tag;
             // 
             // pnlTambahWrap
             // 
             pnlTambahWrap.Controls.Add(btnTambahTag);
             pnlTambahWrap.Dock = DockStyle.Right;
             pnlTambahWrap.Name = "pnlTambahWrap";
-            pnlTambahWrap.Padding = new Padding(10, 0, 0, 0);
-            pnlTambahWrap.Size = new Size(120, 42);
+            pnlTambahWrap.Padding = new Padding(12, 0, 0, 0);
+            pnlTambahWrap.Size = new Size(134, 42);
             pnlTambahWrap.TabIndex = 1;
             // 
             // btnTambahTag
             // 
             btnTambahTag.Dock = DockStyle.Fill;
+            btnTambahTag.Icon = IconKind.Plus;
             btnTambahTag.Name = "btnTambahTag";
+            btnTambahTag.Radius = 10;
             btnTambahTag.TabIndex = 0;
             btnTambahTag.Text = "Tambah";
             btnTambahTag.Click += btnTambahTag_Click;
             // 
-            // lblDaftarKategori
+            // pnlDivider
             // 
-            lblDaftarKategori.Dock = DockStyle.Fill;
-            lblDaftarKategori.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblDaftarKategori.ForeColor = Color.FromArgb(35, 32, 29);
-            lblDaftarKategori.Margin = new Padding(0);
-            lblDaftarKategori.Name = "lblDaftarKategori";
-            lblDaftarKategori.TabIndex = 3;
-            lblDaftarKategori.Text = "Daftar Kategori :";
-            lblDaftarKategori.TextAlign = ContentAlignment.BottomLeft;
-            // 
-            // pnlListWrap
-            // 
-            pnlListWrap.Controls.Add(lstDaftarTag);
-            pnlListWrap.Dock = DockStyle.Fill;
-            pnlListWrap.FillColor = Color.FromArgb(251, 249, 245);
-            pnlListWrap.Margin = new Padding(0, 6, 0, 0);
-            pnlListWrap.Name = "pnlListWrap";
-            pnlListWrap.Padding = new Padding(10, 8, 10, 8);
-            pnlListWrap.Radius = 8;
-            pnlListWrap.TabIndex = 4;
+            pnlDivider.BackColor = Color.FromArgb(227, 229, 220);
+            pnlDivider.Dock = DockStyle.Top;
+            pnlDivider.Height = 1;
+            pnlDivider.Location = new Point(24, 116);
+            pnlDivider.Name = "pnlDivider";
+            pnlDivider.TabIndex = 2;
             // 
             // lstDaftarTag
             // 
-            lstDaftarTag.BackColor = Color.FromArgb(251, 249, 245);
+            lstDaftarTag.BackColor = Color.FromArgb(255, 254, 250);
             lstDaftarTag.BorderStyle = BorderStyle.None;
             lstDaftarTag.Dock = DockStyle.Fill;
+            lstDaftarTag.DrawMode = DrawMode.OwnerDrawFixed;
             lstDaftarTag.Font = new Font("Segoe UI", 10F);
-            lstDaftarTag.ForeColor = Color.FromArgb(35, 32, 29);
-            lstDaftarTag.FormattingEnabled = true;
+            lstDaftarTag.ForeColor = Color.FromArgb(37, 44, 38);
             lstDaftarTag.IntegralHeight = false;
-            lstDaftarTag.ItemHeight = 26;
+            lstDaftarTag.ItemHeight = 68;
+            lstDaftarTag.Location = new Point(24, 117);
             lstDaftarTag.Name = "lstDaftarTag";
-            lstDaftarTag.TabIndex = 0;
+            lstDaftarTag.Size = new Size(608, 433);
+            lstDaftarTag.TabIndex = 3;
             // 
-            // pnlHapusWrap
+            // tblRight
             // 
-            pnlHapusWrap.Controls.Add(btnHapusTag);
-            pnlHapusWrap.Dock = DockStyle.Fill;
-            pnlHapusWrap.Margin = new Padding(0);
-            pnlHapusWrap.Name = "pnlHapusWrap";
-            pnlHapusWrap.Padding = new Padding(0, 12, 0, 0);
-            pnlHapusWrap.TabIndex = 5;
-            // 
-            // btnHapusTag
-            // 
-            btnHapusTag.Dock = DockStyle.Fill;
-            btnHapusTag.Name = "btnHapusTag";
-            btnHapusTag.TabIndex = 0;
-            btnHapusTag.Text = "Hapus Kategori Terpilih";
-            btnHapusTag.Variant = ButtonVariant.Danger;
-            btnHapusTag.Click += btnHapusTag_Click;
-            // 
-            // pnlKanan
-            // 
-            pnlKanan.Controls.Add(pnlInfoDb);
-            pnlKanan.Dock = DockStyle.Fill;
-            pnlKanan.Location = new Point(440, 10);
-            pnlKanan.Name = "pnlKanan";
-            pnlKanan.Size = new Size(450, 542);
-            pnlKanan.TabIndex = 1;
+            tblRight.ColumnCount = 1;
+            tblRight.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+            tblRight.Controls.Add(pnlInfoDb, 0, 0);
+            tblRight.Controls.Add(pnlAboutCard, 0, 1);
+            tblRight.Dock = DockStyle.Fill;
+            tblRight.Location = new Point(672, 0);
+            tblRight.Margin = new Padding(8, 0, 0, 0);
+            tblRight.Name = "tblRight";
+            tblRight.RowCount = 2;
+            tblRight.RowStyles.Add(new RowStyle(SizeType.Absolute, 246F));
+            tblRight.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+            tblRight.Size = new Size(536, 570);
+            tblRight.TabIndex = 1;
             // 
             // pnlInfoDb
             // 
+            pnlInfoDb.Controls.Add(btnPulihkanDb);
+            pnlInfoDb.Controls.Add(btnCadangkanDb);
             pnlInfoDb.Controls.Add(btnBukaFolderDb);
-            pnlInfoDb.Controls.Add(lblDbInfo);
-            pnlInfoDb.Controls.Add(txtDbPath);
+            pnlInfoDb.Controls.Add(lblDbPathValue);
             pnlInfoDb.Controls.Add(lblDbLokasi);
             pnlInfoDb.Controls.Add(lblDbTitle);
-            pnlInfoDb.Dock = DockStyle.Top;
+            pnlInfoDb.Dock = DockStyle.Fill;
+            pnlInfoDb.FillColor = Color.FromArgb(255, 254, 250);
             pnlInfoDb.Location = new Point(0, 0);
+            pnlInfoDb.Margin = new Padding(0, 0, 0, 16);
             pnlInfoDb.Name = "pnlInfoDb";
-            pnlInfoDb.Padding = new Padding(22, 18, 22, 20);
-            pnlInfoDb.Size = new Size(450, 270);
+            pnlInfoDb.Padding = new Padding(24, 18, 24, 18);
+            pnlInfoDb.Radius = 16;
+            pnlInfoDb.Size = new Size(536, 230);
             pnlInfoDb.TabIndex = 0;
+            pnlInfoDb.Paint += pnlInfoDb_Paint;
             // 
             // lblDbTitle
             // 
             lblDbTitle.Dock = DockStyle.Top;
-            lblDbTitle.Font = new Font("Georgia", 13F, FontStyle.Bold);
-            lblDbTitle.ForeColor = Color.FromArgb(30, 77, 59);
-            lblDbTitle.Location = new Point(22, 18);
+            lblDbTitle.Font = new Font("Segoe UI Semibold", 13.5F, FontStyle.Bold);
+            lblDbTitle.ForeColor = Color.FromArgb(37, 44, 38);
+            lblDbTitle.Height = 36;
             lblDbTitle.Name = "lblDbTitle";
-            lblDbTitle.Size = new Size(406, 34);
-            lblDbTitle.TabIndex = 0;
-            lblDbTitle.Text = "Penyimpanan Database SQLite";
-            lblDbTitle.TextAlign = ContentAlignment.MiddleLeft;
+            lblDbTitle.Text = "Penyimpanan lokal";
+            lblDbTitle.TextAlign = ContentAlignment.TopLeft;
             // 
             // lblDbLokasi
             // 
             lblDbLokasi.Dock = DockStyle.Top;
-            lblDbLokasi.Font = new Font("Segoe UI", 9.5F, FontStyle.Bold);
-            lblDbLokasi.ForeColor = Color.FromArgb(35, 32, 29);
-            lblDbLokasi.Location = new Point(22, 52);
+            lblDbLokasi.Font = new Font("Segoe UI", 9F);
+            lblDbLokasi.ForeColor = Color.FromArgb(104, 116, 106);
+            lblDbLokasi.Height = 36;
             lblDbLokasi.Name = "lblDbLokasi";
-            lblDbLokasi.Size = new Size(406, 28);
-            lblDbLokasi.TabIndex = 1;
-            lblDbLokasi.Text = "Lokasi Berkas Database :";
-            lblDbLokasi.TextAlign = ContentAlignment.BottomLeft;
+            lblDbLokasi.Text = "Database SQLite (cadangan mencakup buku, catatan, tag, tautan & proyek; berkas PDF eksternal tidak termasuk)";
+            lblDbLokasi.TextAlign = ContentAlignment.MiddleLeft;
+            lblDbLokasi.UseMnemonic = false;
             // 
-            // txtDbPath
+            // lblDbPathValue
             // 
-            txtDbPath.Dock = DockStyle.Top;
-            txtDbPath.FillColor = Color.FromArgb(251, 249, 245);
-            txtDbPath.Location = new Point(22, 80);
-            txtDbPath.Name = "txtDbPath";
-            txtDbPath.ReadOnly = true;
-            txtDbPath.Size = new Size(406, 40);
-            txtDbPath.TabIndex = 2;
-            // 
-            // lblDbInfo
-            // 
-            lblDbInfo.Dock = DockStyle.Top;
-            lblDbInfo.Font = new Font("Segoe UI", 9.25F);
-            lblDbInfo.ForeColor = Color.FromArgb(110, 103, 95);
-            lblDbInfo.Location = new Point(22, 120);
-            lblDbInfo.Name = "lblDbInfo";
-            lblDbInfo.Padding = new Padding(0, 10, 0, 10);
-            lblDbInfo.Size = new Size(406, 80);
-            lblDbInfo.TabIndex = 3;
-            lblDbInfo.Text = "Seluruh koleksi buku, catatan membaca, kategori, target tahunan, serta simpul Knowledge Graph disimpan secara lokal di perangkatmu.";
+            lblDbPathValue.AutoEllipsis = true;
+            lblDbPathValue.Dock = DockStyle.Top;
+            lblDbPathValue.Font = new Font("Segoe UI", 10F);
+            lblDbPathValue.ForeColor = Color.FromArgb(37, 44, 38);
+            lblDbPathValue.Height = 32;
+            lblDbPathValue.Name = "lblDbPathValue";
+            lblDbPathValue.Padding = new Padding(0, 2, 0, 6);
+            lblDbPathValue.Text = "-";
+            lblDbPathValue.TextAlign = ContentAlignment.MiddleLeft;
+            lblDbPathValue.UseMnemonic = false;
             // 
             // btnBukaFolderDb
             // 
-            btnBukaFolderDb.Dock = DockStyle.Top;
-            btnBukaFolderDb.Location = new Point(22, 200);
+            btnBukaFolderDb.AccessibleName = "Buka folder database";
+            btnBukaFolderDb.Icon = IconKind.Folder;
+            btnBukaFolderDb.Location = new Point(24, 152);
             btnBukaFolderDb.Name = "btnBukaFolderDb";
-            btnBukaFolderDb.Size = new Size(406, 40);
-            btnBukaFolderDb.TabIndex = 4;
-            btnBukaFolderDb.Text = "Buka Folder Penyimpanan di File Explorer";
+            btnBukaFolderDb.Radius = 10;
+            btnBukaFolderDb.Size = new Size(138, 40);
+            btnBukaFolderDb.TabIndex = 3;
+            btnBukaFolderDb.Text = "Buka folder";
             btnBukaFolderDb.Variant = ButtonVariant.Secondary;
             btnBukaFolderDb.Click += btnBukaFolderDb_Click;
+            // 
+            // btnCadangkanDb
+            // 
+            btnCadangkanDb.AccessibleName = "Cadangkan database";
+            btnCadangkanDb.Icon = IconKind.SaveFloppy;
+            btnCadangkanDb.Location = new Point(170, 152);
+            btnCadangkanDb.Name = "btnCadangkanDb";
+            btnCadangkanDb.Radius = 10;
+            btnCadangkanDb.Size = new Size(138, 40);
+            btnCadangkanDb.TabIndex = 4;
+            btnCadangkanDb.Text = "Cadangkan";
+            btnCadangkanDb.Variant = ButtonVariant.Primary;
+            btnCadangkanDb.Click += btnCadangkanDb_Click;
+            // 
+            // btnPulihkanDb
+            // 
+            btnPulihkanDb.AccessibleName = "Pulihkan cadangan database";
+            btnPulihkanDb.Icon = IconKind.Database;
+            btnPulihkanDb.Location = new Point(316, 152);
+            btnPulihkanDb.Name = "btnPulihkanDb";
+            btnPulihkanDb.Radius = 10;
+            btnPulihkanDb.Size = new Size(132, 40);
+            btnPulihkanDb.TabIndex = 5;
+            btnPulihkanDb.Text = "Pulihkan";
+            btnPulihkanDb.Variant = ButtonVariant.Secondary;
+            btnPulihkanDb.Click += btnPulihkanDb_Click;
+            // 
+            // pnlAboutCard
+            // 
+            pnlAboutCard.Controls.Add(lblAboutDesc);
+            pnlAboutCard.Controls.Add(pnlAboutFooter);
+            pnlAboutCard.Controls.Add(pnlAboutBrand);
+            pnlAboutCard.Dock = DockStyle.Fill;
+            pnlAboutCard.FillColor = Color.FromArgb(255, 254, 250);
+            pnlAboutCard.Location = new Point(0, 218);
+            pnlAboutCard.Margin = new Padding(0);
+            pnlAboutCard.Name = "pnlAboutCard";
+            pnlAboutCard.Padding = new Padding(24, 22, 24, 18);
+            pnlAboutCard.Radius = 16;
+            pnlAboutCard.Size = new Size(536, 352);
+            pnlAboutCard.TabIndex = 1;
+            // 
+            // pnlAboutBrand
+            // 
+            pnlAboutBrand.BackColor = Color.FromArgb(255, 254, 250);
+            pnlAboutBrand.Dock = DockStyle.Top;
+            pnlAboutBrand.Height = 48;
+            pnlAboutBrand.Name = "pnlAboutBrand";
+            pnlAboutBrand.Paint += pnlAboutBrand_Paint;
+            // 
+            // lblAboutDesc
+            // 
+            lblAboutDesc.Dock = DockStyle.Fill;
+            lblAboutDesc.Font = new Font("Segoe UI", 10.5F);
+            lblAboutDesc.ForeColor = Color.FromArgb(37, 44, 38);
+            lblAboutDesc.Name = "lblAboutDesc";
+            lblAboutDesc.Padding = new Padding(0, 14, 0, 8);
+            lblAboutDesc.Text = "Kelola koleksi PDF, susun catatan membaca, dan lihat hubungan antaride dalam satu ruang kerja pribadi yang bisa digunakan tanpa internet.";
+            // 
+            // pnlAboutFooter
+            // 
+            pnlAboutFooter.BackColor = Color.FromArgb(255, 254, 250);
+            pnlAboutFooter.Controls.Add(lblTechStack);
+            pnlAboutFooter.Controls.Add(btnPanduan);
+            pnlAboutFooter.Dock = DockStyle.Bottom;
+            pnlAboutFooter.Height = 46;
+            pnlAboutFooter.Name = "pnlAboutFooter";
+            pnlAboutFooter.Padding = new Padding(0, 10, 0, 0);
+            pnlAboutFooter.Paint += pnlAboutFooter_Paint;
+            // 
+            // lblTechStack
+            // 
+            lblTechStack.Dock = DockStyle.Fill;
+            lblTechStack.Font = new Font("Segoe UI", 9.25F);
+            lblTechStack.ForeColor = Color.FromArgb(104, 116, 106);
+            lblTechStack.Name = "lblTechStack";
+            lblTechStack.Text = "C#   ·   .NET 8   ·   WinForms   ·   SQLite   ·   WebView2";
+            lblTechStack.TextAlign = ContentAlignment.MiddleLeft;
+            // 
+            // btnPanduan
+            // 
+            btnPanduan.Dock = DockStyle.Right;
+            btnPanduan.Font = new Font("Segoe UI Semibold", 9F, FontStyle.Bold);
+            btnPanduan.Icon = IconKind.ArrowRight;
+            btnPanduan.IconRight = true;
+            btnPanduan.Name = "btnPanduan";
+            btnPanduan.Radius = 8;
+            btnPanduan.Size = new Size(134, 34);
+            btnPanduan.Text = "Panduan fitur";
+            btnPanduan.Variant = ButtonVariant.Ghost;
+            btnPanduan.Click += btnPanduan_Click;
             // 
             // UC_Setting
             // 
             AutoScaleDimensions = new SizeF(96F, 96F);
             AutoScaleMode = AutoScaleMode.Dpi;
-            BackColor = Color.FromArgb(251, 249, 245);
-            Controls.Add(pnlBody);
+            BackColor = Color.FromArgb(243, 241, 235);
+            Controls.Add(tblMain);
             Controls.Add(pnlHeader);
             Name = "UC_Setting";
-            Padding = new Padding(28, 24, 28, 24);
-            Size = new Size(946, 680);
+            Padding = new Padding(36, 18, 36, 18);
+            Size = new Size(1280, 682);
             pnlHeader.ResumeLayout(false);
-            pnlBody.ResumeLayout(false);
-            pnlKiri.ResumeLayout(false);
-            txtNamaTag.ResumeLayout(false);
-            tblKategori.ResumeLayout(false);
+            tblMain.ResumeLayout(false);
+            pnlKategoriCard.ResumeLayout(false);
             pnlInputBar.ResumeLayout(false);
             pnlTambahWrap.ResumeLayout(false);
-            pnlListWrap.ResumeLayout(false);
-            pnlHapusWrap.ResumeLayout(false);
-            pnlKanan.ResumeLayout(false);
+            tblRight.ResumeLayout(false);
             pnlInfoDb.ResumeLayout(false);
+            pnlAboutCard.ResumeLayout(false);
+            pnlAboutFooter.ResumeLayout(false);
             ResumeLayout(false);
         }
 
         #endregion
 
+        private ToolTip tipSetting;
         private Label lblHeader;
         private Label lblSub;
         private Panel pnlHeader;
-        private Panel pnlBody;
-        private Panel pnlKiri;
-        private RoundedPanel txtNamaTag;
-        private TableLayoutPanel tblKategori;
+        private TableLayoutPanel tblMain;
+        private RoundedPanel pnlKategoriCard;
         private Label lblJudulKartu;
-        private Label lblKategoriBaru;
         private Panel pnlInputBar;
         private InputBox textnamaTag;
         private Panel pnlTambahWrap;
         private RoundedButton btnTambahTag;
-        private Label lblDaftarKategori;
-        private RoundedPanel pnlListWrap;
+        private Panel pnlDivider;
         private ListBox lstDaftarTag;
-        private Panel pnlHapusWrap;
-        private RoundedButton btnHapusTag;
-        private Panel pnlKanan;
+        private TableLayoutPanel tblRight;
         private RoundedPanel pnlInfoDb;
         private Label lblDbTitle;
         private Label lblDbLokasi;
-        private InputBox txtDbPath;
-        private Label lblDbInfo;
+        private Label lblDbPathValue;
         private RoundedButton btnBukaFolderDb;
+        private RoundedButton btnCadangkanDb;
+        private RoundedButton btnPulihkanDb;
+        private RoundedPanel pnlAboutCard;
+        private Panel pnlAboutBrand;
+        private Label lblAboutDesc;
+        private Panel pnlAboutFooter;
+        private Label lblTechStack;
+        private RoundedButton btnPanduan;
     }
 }
