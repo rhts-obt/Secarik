@@ -1,12 +1,12 @@
-# Secarik — Kumpulan Ilmu & Catatan Riset
+# Secarik — Perpustakaan Pribadi & Catatan Zettelkasten
 
-> Aplikasi desktop Windows (*100% offline*) untuk mengelola perpustakaan e-book PDF pribadi, menulis catatan riset terhubung ke buku, melacak target membaca tahunan, serta memvisualisasikan statistik dan **Knowledge Graph** interaktif.
+> Aplikasi desktop Windows (*100% offline*) untuk mengelola perpustakaan e-book PDF pribadi (**Secarik Ilmu**), menulis dan menghubungkan gagasan bergaya **Zettelkasten**, menyusun kerangka proyek tulisan hingga ekspor Markdown, melacak target membaca tahunan, serta menjelajahi statistik pengetahuan dan **Knowledge Graph** berarah secara interaktif.
 
-![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-1E4D3B?style=flat-square)
-![Framework](https://img.shields.io/badge/.NET-8.0%20WinForms-1E4D3B?style=flat-square)
-![Database](https://img.shields.io/badge/Database-SQLite%20%2B%20Dapper-B85D3B?style=flat-square)
-![WebView2](https://img.shields.io/badge/Embedded-Edge%20WebView2-5F7A8A?style=flat-square)
-![Version](https://img.shields.io/badge/Version-v1.4-23201D?style=flat-square)
+![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-214E3C?style=flat-square)
+![Framework](https://img.shields.io/badge/.NET-8.0%20WinForms-214E3C?style=flat-square)
+![Database](https://img.shields.io/badge/Database-SQLite%20v2%20%2B%20Dapper-A95135?style=flat-square)
+![WebView2](https://img.shields.io/badge/Embedded-Edge%20WebView2-526B78?style=flat-square)
+![Edition](https://img.shields.io/badge/UI%20%26%20Zettelkasten-V3-252C26?style=flat-square)
 
 ---
 
@@ -14,127 +14,148 @@
 
 1. [Tentang Aplikasi](#1-tentang-aplikasi)
 2. [Fitur Utama](#2-fitur-utama)
-3. [Tampilan & Sistem Desain](#3-tampilan--sistem-desain)
-4. [Arsitektur Sistem](#4-arsitektur-sistem)
-5. [Skema Basis Data (SQLite)](#5-skema-basis-data-sqlite)
-6. [Teknologi & Dependensi](#6-teknologi--dependensi)
-7. [Struktur Direktori](#7-struktur-direktori)
-8. [Peta Kode Cepat](#8-peta-kode-cepat)
-9. [Prasyarat & Cara Menjalankan](#9-prasyarat--cara-menjalankan)
-10. [Dokumentasi Teknis & Wireframes](#10-dokumentasi-teknis--wireframes)
-11. [Catatan Teknis & Pengembangan Lanjutan](#11-catatan-teknis--pengembangan-lanjutan)
+3. [Pintasan Keyboard & Alur Kerja Cepat](#3-pintasan-keyboard--alur-kerja-cepat)
+4. [Tampilan & Sistem Desain](#4-tampilan--sistem-desain)
+5. [Arsitektur Sistem](#5-arsitektur-sistem)
+6. [Skema Basis Data (SQLite v2)](#6-skema-basis-data-sqlite-v2)
+7. [Teknologi & Dependensi](#7-teknologi--dependensi)
+8. [Struktur Direktori](#8-struktur-direktori)
+9. [Peta Kode Cepat](#9-peta-kode-cepat)
+10. [Prasyarat, Cara Menjalankan & Pengujian Aman](#10-prasyarat-cara-menjalankan--pengujian-aman)
+11. [Dokumentasi Produk & Teknis](#11-dokumentasi-produk--teknis)
+12. [Ringkasan Kinerja (Benchmark Sintetis)](#12-ringkasan-kinerja-benchmark-sintetis)
 
 ---
 
 ## 1. Tentang Aplikasi
 
-**Secarik** dirancang untuk membantu mahasiswa, peneliti, dan pembaca aktif mengorganisasi koleksi buku digital berformat PDF secara lokal tanpa ketergantungan koneksi internet maupun server eksternal. Seluruh metadata katalog, catatan kutipan, target membaca, hingga graf keterhubungan pengetahuan disimpan dalam satu berkas basis data lokal **SQLite** di direktori pengguna Windows.
+**Secarik** dirancang untuk mahasiswa, peneliti, dan pembaca aktif yang ingin menyatukan **perpustakaan PDF pribadi** dengan **ruang berpikir Zettelkasten** dalam satu aplikasi desktop lokal tanpa internet, tanpa akun, dan tanpa server eksternal.
 
-Aplikasi ini menggunakan arsitektur **Single-Shell Desktop Hybrid** dengan navigasi **header tunggal** (tanpa sidebar maupun tab bertumpuk) yang menggabungkan antarmuka native **.NET 8.0 Windows Forms** (kontrol GDI+ kustom, ikon vektor garis, dan sampul tipografi deterministik) serta **Microsoft Edge WebView2** tersemat untuk pembaca PDF dan visualisasi grafik *offline*.
+Pada pembaruan **V3**, Secarik memisahkan kepemilikan antara **buku** dan **catatan**:
+- Anda dapat langsung menangkap ide (`Catatan Cepat` / `Ide permanen`) bahkan ketika koleksi buku masih kosong.
+- Menghapus buku dari katalog **tidak pernah menghapus catatan, kutipan, halaman referensi, maupun berkas PDF fisik** — sumber buku otomatis ditandai **"Di luar koleksi"** dan dapat dihubungkan ulang kapan saja.
+- Tautan antar-catatan (`[[...]]`) diikat ke **ID catatan tujuan**, sehingga tetap akurat meski terdapat beberapa catatan berjudul kembar (bahkan dari buku yang sama) atau saat judul catatan tujuan diubah.
 
 ---
 
 ## 2. Fitur Utama
 
+### Navigasi Header V3 & Panel `Menu & pintasan` (`Form1`)
+- Header tunggal `72 px` dengan 5 menu utama sesuai urutan tetap: **`Beranda → Catatan → Koleksi → Target → Statistik`**.
+- Panel geser kanan **`Menu & pintasan`** berisi akses cepat: **`+ Catat Cepat (Ctrl+N)`**, ruang kerja (**Proyek & Kerangka**, **Graf Pengetahuan**, **Target Membaca**, **Statistik**), pintasan catatan (**Kotak Masuk**, **Favorit**, **Catatan Tanpa Buku**), daftar **Tag Populer**, serta **Pengaturan** dan **Tentang**.
+- Mode header ringkas otomatis saat jendela dipersempit hingga ukuran minimum `1040×680`.
+
 ### Beranda / Dashboard (`UC_Dashbord`)
-- Menampilkan **kartu Hero bacaan aktif** (buku terakhir berstatus `Sedang Dibaca`) untuk langsung melanjutkan membaca, serta **kartu cincin Target Tahunan** (`RingProgress`).
-- Menampilkan **4 kartu metrik ringkasan**: Total Buku (beserta *tooltip* rincian belum dibaca & referensi), Sedang Dibaca, Buku Selesai, dan Catatan.
-- Menampilkan daftar **8 buku terbaru** (klik membuka `FormDetailBuku`, klik dua kali membuka `FormPembaca`, dilengkapi pintasan **Semua buku →**) serta **catatan terbaru** (klik langsung membuka catatan terkait di halaman Catatan, dilengkapi pintasan **+ Tulis**).
+- Tombol cepat **`Catat Cepat`** dan **`+ Tambah buku`** di kanan atas.
+- **Kartu Hero bacaan aktif** (buku terakhir berstatus `Sedang Dibaca`) dan **kartu cincin Target Membaca** (`RingProgress`).
+- **4 kartu metrik ringkasan**: Total Buku, Sedang Dibaca, Buku Selesai, dan Total Catatan (catatan multisumber dihitung tepat satu kali; draf sementara tidak menambah angka tersimpan).
+- Daftar **Koleksi terbaru** dan **Catatan terbaru** lengkap dengan indikator jumlah catatan di **Kotak Masuk**, jenis catatan, dan ringkasan sumber.
 
-### Koleksi Buku, Detail Buku & Pembaca PDF (`UC_Koleksi`, `FormBuku`, `FormDetailBuku`, `FormPembaca`)
-- **Dua Mode Tampilan Terpadu (Grid & Daftar)**:
-  - **Mode Grid Kartu**: 4 kolom responsif (otomatis turun ke 3 atau 2 kolom saat jendela dipersempit) dengan sampul buku tipografi deterministik, elipsis + *tooltip* judul panjang, lencana status, dan tombol baca cepat.
-  - **Mode Daftar Tabel**: thumbnail sampul, judul & penulis, kategori, lencana status, dan 3 ikon aksi vektor (`Baca`, `Ubah`, `Menu lainnya`).
-  - Kedua tampilan berbagi sumber data, pencarian, filter, dan seleksi buku yang sama.
-- **Dialog Detail Buku (`FormDetailBuku`)**:
-  - Menampilkan sampul berukuran besar, judul utuh multi-baris (tanpa terpotong), penulis, tahun, penerbit, ISBN, tag, status berkas PDF, sinopsis lengkap, pengubah **Status baca** cepat, serta tombol **Hapus**, **Ubah**, dan **Baca**.
-- **Tambah & Ubah Buku (`FormBuku`)**:
-  - Mendukung tarik-lepas (*drag & drop*) berkas `.pdf` maupun dialog jelajah file lokal.
-  - Otomatis mengisi judul buku dari nama file (mengubah `_` menjadi spasi) apabila kotak judul masih kosong.
-  - Tata letak 2 kolom responsif dengan area gulir (*scrollable*) dan *sticky footer* agar tombol **Simpan** & **Batal** tetap terjangkau pada layar laptop beresolusi rendah.
-- **Pencarian & Filter Real-Time**:
-  - Pencarian instan lintas 5 kolom sekaligus (`Judul`, `Penulis`, `Tags`, `ISBN`, `Penerbit`) — juga dapat dipanggil dari tombol **Cari** di header atas (`Ctrl+K`).
-  - Filter berdasarkan **Kategori** dan **Status Baca** (`Belum Dibaca`, `Sedang Dibaca`, `Selesai`, `Referensi`).
-- **Pembaca PDF Tersemat (`FormPembaca`)**:
-  - Membuka jendela pembaca PDF **non-modal** tanpa toolbar ganda (bisa dibuka berdampingan dengan jendela utama sambil menulis catatan).
-  - Status buku `Belum Dibaca` otomatis naik menjadi `Sedang Dibaca` saat pertama kali dibuka, disertai validasi keberadaan file dan *fallback* ke pembaca PDF bawaan Windows.
+### Ruang Menulis Zettelkasten (`UC_Catatan` + `FormZettelkastenDialogs`)
+- **Tiga Jenis Catatan**:
+  - **Cepat (`Kotak Masuk`)**: isi bermakna saja cukup (judul & buku opsional; baris pertama otomatis menjadi label tampilan).
+  - **Referensi**: menyimpan satu atau beberapa sumber buku, nomor halaman PDF manual (termasuk beberapa halaman berbeda dari buku yang sama), dan kutipan.
+  - **Ide permanen**: catatan gagasan mandiri yang dapat berdiri tanpa buku maupun merujuk banyak sumber.
+  - Mendukung **konversi antarjenis** (mempertahankan `Note.Id`, isi, tanggal buat, tag, tautan, dan sumber), **duplikasi** (ID baru), dan **`Buat ide terkait`** (`A → B` tunggal tanpa membuat tautan balik palsu).
+- **Area Menulis & Pemformatan Aman (`SecarikDocFormat`)**:
+  - Proporsi ~25% daftar catatan kiri dan ~75% kolom menulis terpusat.
+  - Toolbar format WYSIWYG (`H2`, **Bold**, *Italic*, Underline, Strikeout, daftar butir, daftar angka, kutipan) yang disimpan sebagai **teks kanonis + deskriptor JSON aman** di SQLite (tanpa raw HTML).
+  - **Mode Pratinjau (`Eye`)**: tampilan baca-saja dengan tautan yang dapat diklik untuk melompat ke catatan tujuan beserta tombol `Kembali`, dan memulihkan seleksi/posisi gulir saat kembali menyunting.
+  - **Mode Fokus**: menyembunyikan panel samping & navigasi sambil menjaga teks, posisi kursor, dan riwayat `Undo` tetap utuh (`Esc` untuk keluar).
+  - **Draf Otomatis & Pemulihan (`NoteDrafts`)**: perubahan belum disimpan dicatat otomatis sebagai draf terpisah dan dipulihkan bila aplikasi tertutup mendadak; jika penulisan ke disk gagal, seluruh teks tetap aman di editor dengan tombol **`Coba lagi`**.
+  - **Guard Navigasi 3 Pilihan**: saat meninggalkan catatan dengan perubahan belum disimpan, menawarkan `Simpan` / `Buang` / `Batal`.
+- **Tautan Berbasis ID & Relasi Dua Arah (`NoteMentions` + `NoteLinks`)**:
+  - Tombol **`Kaitkan [[`**, pintasan **`Ctrl+K`**, dan pengetikan **`[[`** membuka pemilih tautan terpadu di dekat kursor (menampilkan judul, `#Id`, jenis, sumber, dan cuplikan; mengecualikan catatan aktif; `Esc` membatalkan tanpa mengubah teks).
+  - Bilah bawah yang dapat dilipat menampilkan **`Korelasi terdeteksi (Outgoing)`** dan **`Backlinks (Incoming)`** berbasis himpunan ID unik.
+  - Panel kanan **`Graf lokal & sumber`** menampilkan visualisasi graf 1-hop (tetangga masuk/keluar langsung yang dapat diklik), daftar sumber buku + halaman, serta deteksi **`Penyebutan belum ditautkan`** (hanya ditautkan jika pengguna memilih secara eksplisit).
+- **Pencarian & Filter Gabungan**:
+  - Pencarian instan lintas judul, isi, `#tag`, judul buku, dan kutipan.
+  - Filter gabungan: kategori, jenis (`Semua`, `Ide`, `Referensi`, `Kotak Masuk`), `★ Favorit`, `Tanpa Buku`, buku tertentu, `#tag`, dan urutan `Terbaru` / `Terlama`, disertai tombol **`Hapus filter`** tanpa mengosongkan catatan aktif di editor.
 
-### Catatan Membaca & Korelasi Antar-Catatan (`UC_Catatan`)
-- Tata letak **2 Kolom**: daftar kartu catatan + filter kategori di sisi kiri (memilih kategori juga menyaring pilihan buku), serta panel **Sunting catatan** dan **Pratinjau baca-saja** di sisi kanan dengan pelindung perubahan belum disimpan (*dirty-state guard*).
-- **Korelasi Lintas Catatan (`[[Judul Catatan]]`)**:
-  - Tombol **`Kaitkan catatan [[`** maupun pengetikan `[[` secara langsung memunculkan popup pencarian & autocomplete catatan lain (mendukung disambiguasi otomatis `[[Judul Catatan | Judul Buku]]` bila terdapat judul kembar).
-  - Panel **Korelasi terdeteksi** menampilkan pil vektor kustom (`CorrelationChip`) secara *real-time* di bawah editor.
-  - Mode **Pratinjau** menyorot setiap tautan inline yang dapat diklik untuk langsung melompat ke catatan tujuan, lengkap dengan tombol **`Kembali`** serta panel 2 arah **`Mengacu ke`** (*Outgoing*) dan **`Dirujuk oleh / Backlinks`** (*Incoming*).
-  - Mengubah judul catatan otomatis memperbarui referensi `[[JudulLama]]` pada catatan lain yang merujuknya.
+### Proyek & Kerangka Tulisan + Ekspor Markdown (`UC_Proyek`)
+- Membuat proyek tulisan/riset (`Makalah`, `Presentasi`, dll.) yang merujuk catatan tanpa menggandakan isinya.
+- Dua proyek yang merujuk catatan sama masing-masing menyimpan **urutan independen** (`Naikkan ↑` / `Turunkan ↓`).
+- Melepas catatan dari proyek maupun mengarsipkan proyek tidak pernah menghapus catatan asli.
+- **Ekspor Markdown (`.md`)**: mengekspor catatan tunggal maupun seluruh kerangka proyek (beserta berkas indeks `00-Proyek-*.md`) dalam UTF-8 Unicode lengkap dengan metadata sumber, kutipan, tautan relatif `.md`, dan penamaan berkas unik bebas timpa untuk catatan berjudul kembar.
 
-### Target Membaca Tahunan (`UC_Target` & Beranda)
-- Menentukan target jumlah buku selesai per tahun (rentang valid `1–1000` dengan *numeric stepper*, tersimpan di tabel `Settings`).
-- Indikator cincin (`RingProgress`) dan bar horizontal (`SlimProgress`) membatasi visual pada rentang `0–100%` ketika target terlampaui tanpa mengubah angka aktual, serta tersinkron otomatis ke kartu Target di Beranda via `AppEvents.DataChanged`.
-- Menghitung saran **laju baca bulanan (*reading pace*)** berdasarkan sisa buku dan sisa bulan berjalan, dilengkapi daftar buku yang selesai tahun ini.
+### Koleksi Buku (**Secarik Ilmu**) & Pembaca PDF (`UC_Koleksi`, `FormBuku`, `FormDetailBuku`, `FormPembaca`)
+- Mode tampilan **Grid Kartu** (sampul tipografi deterministik responsif) dan **Daftar Tabel** dengan pencarian lintas 5 kolom, filter kategori & status baca, serta drag-and-drop berkas `.pdf`.
+- **`FormDetailBuku`**: metadata lengkap, pengubah status baca cepat, akses langsung ke catatan terkait buku, validasi berkas hilang + pilih ulang lokasi PDF, serta konfirmasi hapus buku yang menginformasikan catatan tetap aman.
+- **`FormPembaca` (Non-Modal WebView2)**:
+  - Bilah atas pembaca menyediakan **penanda halaman manual** (`Ebooks.HalamanTerakhir`) dengan navigasi `#page=N` otomatis saat dibuka kembali dan validasi rentang halaman (`1..maks`).
+  - Tombol **`Catat halaman / kutipan`** untuk membuat catatan `Referensi` langsung dari halaman yang dibaca tanpa memodifikasi berkas PDF asli.
+  - Tombol **`Aplikasi PDF luar`** sebagai jalur pembaca eksternal.
 
-### Statistik Koleksi & Knowledge Graph Interaktif (`UC_Grafik` + `GrafikHtml`)
-- Berjalan **100% offline** di dalam `WebView2` dengan *segmented switcher* terpadu (`Statistik` / `Knowledge Graph`).
-- **Mode Statistik**:
-  - Filter periode di kanan atas: `Bulan ini`, `Tahun ini`, dan `Semua waktu`.
-  - 4 kartu metrik berikon SVG, grafik batang horizontal *Status bacaan* & *Buku per kategori*, serta diagram batang SVG *Aktivitas per bulan* (12 bulan: buku ditambahkan vs. selesai, menangani nilai nol secara akurat).
-- **Mode Knowledge Graph**:
-  - Kanvas interaktif 2D dengan simulasi fisika **Force-Directed** (gaya tolak-menolak Coulomb, pegas Hooke, gravitasi pusat, dan *simulated annealing*).
-  - Memetakan 4 tipe simpul berikon vektor putih dengan lingkaran *halo*: **Buku** (`#214E3C`), **Penulis** (`#A95135`), **Kategori** (`#A67C2E`), dan **Catatan** (`#526B78`).
-  - Menampilkan **garis putus-putus hijau** untuk korelasi langsung **Catatan ↔ Catatan** dari tabel `NoteLinks`, lengkap dengan *toggle* **`Korelasi catatan`** serta tombol **Perbesar / Kembalikan** tampilan graf di dalam jendela aplikasi.
+### Statistik Pengetahuan & Knowledge Graph Berarah (`UC_Grafik` + `GrafikHtml`)
+- Berjalan **100% offline** di dalam `WebView2` dengan *segmented switcher* (`Statistik` / `Knowledge Graph`).
+- **Statistik (`CR-022`)**: filter periode (`Bulan ini`, `Tahun ini`, `Semua waktu`), kartu metrik buku & catatan, distribusi status & kategori, aktivitas membaca 12 bulan, serta kartu **`Pengetahuan & tautan`** (rincian `Ide permanen`, `Referensi bacaan`, `Cepat`, dan `Tautan berarah unik`).
+- **Knowledge Graph Berarah**:
+  - Menampilkan simpul **Buku**, **Penulis**, **Kategori**, dan **Catatan** (`Ide`, `Referensi`, `Cepat`, termasuk catatan mandiri tanpa buku).
+  - Garis **berpanah arah** (`A → B` satu panah; `A ↔ B` dua panah melengkung bila keduanya ditulis eksplisit).
+  - Pemilih mode graf: **`Semua relasi`**, **`Jaringan catatan`**, dan **`Relasi pustaka lama`**, dilengkapi pencarian simpul, zoom/pan, *toggle* tautan berarah, mode layar penuh, serta klik simpul untuk langsung membuka catatan atau buku terkait.
 
-### Pengaturan & Tentang Aplikasi (`UC_Setting`, `UC_About`)
-- **Kelola Kategori**: daftar kategori berikon folder dengan jumlah buku dan tombol **Hapus** di tiap baris (menghapus kategori hanya mengosongkan kolom `Kategori` buku terkait tanpa menghapus bukunya).
-- **Penyimpanan Lokal**: menampilkan lokasi aktual berkas `perpustakaan.db` dan tombol **Buka folder** untuk membukanya di Windows File Explorer.
-- **Kartu Identitas & Tentang**: menampilkan informasi `secarik. v1.4`, tumpukan teknologi, serta tautan ke halaman panduan fitur (`UC_About`).
+### Target Membaca, Pengaturan & Perlindungan Data (`UC_Target`, `UC_Setting`, `UC_About`)
+- **Target Tahunan**: pelacakan progres `RingProgress`, saran *reading pace* bulanan, dan daftar buku selesai tahun berjalan.
+- **Kelola Kategori**: tambah dan hapus kategori secara atomik (menghapus kategori hanya mengosongkan kolom kategori buku terkait).
+- **Penyimpanan Lokal, Backup & Restore (`CR-002`)**:
+  - Tombol **`Cadangkan`** membuat salinan konsisten online SQLite (menjelaskan bahwa berkas PDF eksternal tidak termasuk).
+  - Tombol **`Pulihkan`** memvalidasi berkas cadangan pada staging (menolak berkas rusak/terpotong/skema tak didukung) dan otomatis membuat cadangan pengaman sebelum mengganti database aktif.
 
 ---
 
-## 3. Tampilan & Sistem Desain
+## 3. Pintasan Keyboard & Alur Kerja Cepat
 
-Seluruh antarmuka mengusung tema **"Warm Paper & Editorial Library"** yang didefinisikan terpusat pada `Secarik/Theme.cs`, dilukis menggunakan ikon vektor GDI+ pada `Secarik/UiIcons.cs`, dan diselaraskan ke CSS pada `Secarik/GrafikHtml.cs`:
+| Pintasan | Aksi |
+| :--- | :--- |
+| `Ctrl + N` | Buka dialog **Catat Cepat** (langsung masuk ke Kotak Masuk) |
+| `Ctrl + S` | Simpan permanen catatan aktif & bersihkan draf sementara |
+| `Ctrl + K` | Di halaman Catatan: buka pemilih tautan; di halaman lain: fokus pencarian koleksi |
+| `[[` | Memicu pemilih tautan catatan di dekat posisi kursor editor |
+| `Ctrl + B` / `I` / `U` | Format teks **Tebal**, *Miring*, Garis Bawah di editor catatan |
+| `Esc` | Menutup lapisan aktif berurutan: popup tautan → panel `Menu & pintasan` / Inspector → Mode Fokus |
+
+---
+
+## 4. Tampilan & Sistem Desain
+
+Tema **"Warm Paper & Editorial Library"** didefinisikan terpusat pada `Secarik/Theme.cs`, ikon vektor GDI+ pada `Secarik/UiIcons.cs`, dan CSS lokal pada `Secarik/GrafikHtml.cs`:
 
 | Token | Warna HEX | Peran Visual |
 | :--- | :--- | :--- |
 | `Canvas` | `#F3F1EB` | Latar halaman utama (kertas hangat lembut) |
-| `Surface` | `#FFFEFA` | Permukaan header, kartu, dialog, tabel, dan kotak input |
-| `SurfaceMuted` | `#F5F4EE` | Kartu item sekunder & sorotan baris halus |
-| `Border` | `#E3E5DC` | Garis tepi halus `1px` |
-| `Primary` / `PrimarySoft` | `#214E3C` / `#E5EEE5` | Hijau perpustakaan utama, pil navigasi aktif, status *Selesai* |
-| `Accent` / `AccentSoft` | `#A95135` / `#F7EBE2` | Terakota — status *Sedang Dibaca*, target tercapai, simpul Penulis |
-| `Slate` / `SlateSoft` | `#526B78` / `#E7EDF0` | Biru batu tulis — status *Referensi*, kartu & simpul Catatan |
-| `Ink` / `Muted` | `#252C26` / `#68746A` | Teks utama dan teks sekunder / *Belum Dibaca* |
-| `Danger` | `#A94438` | Aksi destruktif (Hapus Buku, Catatan, Kategori) |
-
-**Tipografi, Ikon Vektor & Kontrol Kustom (`CustomControls.cs`, `UiIcons.cs`)**:
-- Tipografi menggunakan `Georgia` (brand `secarik.`, judul halaman editorial, dan angka metrik) serta `Segoe UI` / `Segoe UI Semibold` (teks UI, tombol, tabel, dan badge).
-- Seluruh ikon digambar menggunakan jalur vektor GDI+ lokal (`UiIcons.Draw`) tanpa font ikon eksternal maupun ketergantungan emoji, dilengkapi generator sampul buku tipografi deterministik (`BookCoverRenderer`).
-- Kontrol UI kustom dengan *double-buffering* dan *High-DPI scaling* (`Theme.S`): `RoundedPanel`, `RoundedButton`, `NavButton`, `TabButton`, `InputBox`, `InputCombo`, `StatCard`, `SlimProgress`, dan `RingProgress`.
+| `Surface` | `#FFFEFA` | Permukaan header, kartu, editor, dialog, dan panel samping |
+| `Border` | `#DFE4D9` | Garis tepi halus `1 px` |
+| `Primary` / `PrimarySoft` | `#214E3C` / `#DFE9DE` | Hijau perpustakaan utama, navigasi aktif, status *Selesai*, simpul Buku |
+| `Accent` / `AccentSoft` | `#B85D3B` / `#F7EBE2` | Terakota — status *Sedang Dibaca*, catatan *Cepat*, simpul Penulis |
+| `Slate` / `SlateSoft` | `#526B78` / `#E7EDF0` | Biru batu tulis — status *Referensi*, aksen sekunder |
+| `Ink` / `Muted` | `#252C26` / `#68746A` | Teks utama dan teks sekunder |
+| `Danger` | `#A03028` | Aksi destruktif (Hapus Buku, Catatan, Kategori, Proyek) |
 
 ---
 
-## 4. Arsitektur Sistem
+## 5. Arsitektur Sistem
 
-Secarik menerapkan **2-Tier Embedded Desktop Architecture** yang berjalan sepenuhnya di dalam satu proses desktop lokal:
+Secarik menerapkan **2-Tier Embedded Desktop Architecture** yang seluruhnya berjalan secara lokal di Windows:
 
 ```mermaid
 flowchart LR
-    subgraph UI["Tier 1: Presentation Layer (WinForms + WebView2)"]
-        F1["Form1 (Single-Header + Status Bar)"]
-        UC["UserControls (Beranda, Koleksi, Catatan, Target, Grafik, Setting, About)"]
-        DLG["FormBuku, FormDetailBuku (Modal) & FormPembaca (Non-Modal WebView2)"]
-        GFX["GrafikHtml (Offline HTML/SVG/Canvas 2D)"]
+    subgraph UI["Tier 1: Presentation Layer (.NET 8 WinForms + WebView2)"]
+        F1["Form1 (5-Menu Header + Right Drawer + Status Bar)"]
+        UC["UserControls (Beranda, Catatan, Koleksi, Proyek, Target, Grafik, Setting, About)"]
+        DLG["FormBuku, FormDetailBuku, FormZettelkastenDialogs & FormPembaca"]
+        GFX["GrafikHtml (Offline SVG Charts & Directed Force Graph)"]
     end
 
     subgraph DAL["Tier 2: Local Backend & Services"]
-        EVT["AppEvents.DataChanged (Observer Bus)"]
-        DBH["DatabaseHelper + Dapper"]
-        WVH["WebViewHelper (Shared Environment)"]
+        EVT["AppEvents.DataChanged"]
+        DBH["DatabaseHelper + DatabaseHelper.Zettelkasten (Dapper + SQLite ACID)"]
+        WVH["WebViewHelper (Shared CoreWebView2Environment)"]
     end
 
     subgraph STORAGE["Penyimpanan Lokal Windows"]
-        SQL["%LocalAppData%/Secarik/perpustakaan.db"]
+        SQL["%LocalAppData%/Secarik/perpustakaan.db (+ Backups/)"]
         CACHE["%LocalAppData%/Secarik/WebView2/"]
-        PDF["Berkas PDF Lokal (FilePath)"]
+        PDF["Berkas PDF Lokal (FilePath, tidak dimodifikasi)"]
     end
 
     F1 --> UC
@@ -143,221 +164,159 @@ flowchart LR
     UC --> DBH
     DLG --> DBH
     DBH --> EVT
-    EVT -.->|"RefreshSidebar()"| F1
+    EVT -.-> F1
     DBH --> SQL
     DLG --> WVH
     UC --> WVH
     WVH --> CACHE
-    DLG -.->|"Read / Navigate"| PDF
+    DLG -.->|"Read / #page=N"| PDF
 ```
 
 ---
 
-## 5. Skema Basis Data (SQLite)
+## 6. Skema Basis Data (SQLite v2)
 
-Berkas database dibuat otomatis saat pertama kali dijalankan di:
-
+Lokasi default database lokal:
 ```text
 %LocalAppData%\Secarik\perpustakaan.db
 ```
+*(Dapat diarahkan ke direktori terpisah menggunakan variabel lingkungan `SECARIK_DATA_DIR` untuk kebutuhan pengujian aman.)*
 
-> [!NOTE]
-> Jika sebelumnya terdapat folder data lama `%LocalAppData%\PustakaKu`, aplikasi akan memindahkannya secara otomatis ke folder `Secarik` untuk menjaga kompatibilitas data lama.
+Saat pertama kali membuka database v1 lama, Secarik membuat cadangan otomatis di `%LocalAppData%\Secarik\Backups\` lalu menjalankan migrasi atomik **v1 → v2** (`SchemaVersion = 2`) dengan `PRAGMA foreign_keys = ON`.
 
-Setiap koneksi di `DatabaseHelper.OpenConnection()` selalu menjalankan `PRAGMA foreign_keys = ON;`. Skema terdiri atas **7 tabel**:
-
-```mermaid
-erDiagram
-    Ebooks ||--o{ Notes : "ON DELETE CASCADE"
-    Notes ||--o{ NoteLinks : "SourceNoteId / TargetNoteId"
-    Categories ||..o{ Ebooks : "relasi teks Kategori"
-    Nodes ||--o{ Edges : "SourceNodeId / TargetNodeId"
-
-    Ebooks {
-        int Id PK
-        text Judul
-        text Penulis
-        int TahunTerbit
-        text Penerbit
-        text ISBN
-        text Kategori
-        text StatusBaca
-        text Tags
-        text Sinopsis
-        text FilePath
-        text TanggalDitambahkan
-        text TanggalSelesai
-    }
-
-    Notes {
-        int Id PK
-        int EbookId FK
-        text JudulCatatan
-        text IsiCatatan
-        text TanggalDibuat
-    }
-
-    NoteLinks {
-        int SourceNoteId PK,FK
-        int TargetNoteId PK,FK
-    }
-
-    Categories {
-        int Id PK
-        text NamaKategori UK
-    }
-
-    Settings {
-        text Nama PK
-        text Nilai
-    }
-
-    Nodes {
-        int Id PK
-        text Label
-        text Tipe
-    }
-
-    Edges {
-        int Id PK
-        int SourceNodeId FK
-        int TargetNodeId FK
-    }
-```
-
-- **7 Kategori Bawaan** otomatis diisi saat tabel `Categories` kosong: `Umum`, `Fiksi`, `Sains & Teknologi`, `Sejarah`, `Pendidikan`, `Bisnis & Manajemen`, dan `Filsafat`.
-- **Integritas `TanggalSelesai`**: dikelola otomatis lewat SQL `CASE WHEN @StatusBaca = 'Selesai' THEN COALESCE(TanggalSelesai, @Sekarang) ELSE NULL END`.
-- **Sinkronisasi `NoteLinks` & Transaksi ACID**: penyimpanan/pengubahan catatan (`AddNote`, `UpdateNote`) dan pembangunan ulang graf (`RebuildGraph`) dibungkus transaksi SQLite agar relasi korelasi antar-catatan maupun tabel `Nodes`/`Edges` selalu atomik dan konsisten.
+Skema v2 terdiri atas **13 tabel**:
+- **Katalog & Pengaturan**: `Ebooks` (dengan kolom `HalamanTerakhir`), `Categories`, `Settings`.
+- **Zettelkasten & Relasi**: `Notes` (`EbookId` nullable `ON DELETE SET NULL`, `Jenis`, `FormatIsi`, `IsiFormat`, `IsFavorite`, `TanggalDiubah`), `NoteSources` (multisumber + snapshot metadata buku), `NoteMentions` (pengikatan posisi & `TargetNoteId`), `NoteLinks` (pasangan berarah unik `SourceNoteId → TargetNoteId`), `Tags`, `NoteTags`, `NoteDrafts`.
+- **Proyek & Graf & Migrasi**: `Projects`, `ProjectNotes` (urutan `Posisi` per proyek), `Nodes`, `Edges` (kolom `Directed`), `MigrationConflicts`.
 
 ---
 
-## 6. Teknologi & Dependensi
+## 7. Teknologi & Dependensi
 
 | Komponen | Versi | Fungsi |
 | :--- | :--- | :--- |
-| **.NET SDK / Runtime** | `net8.0-windows` | Runtime aplikasi desktop Windows Forms (`Nullable=enable`) |
-| **Microsoft.Data.Sqlite** | `10.0.13` | Driver database relasional tertanam SQLite |
-| **Dapper** | `2.1.89` | Micro-ORM ringan dengan *parameterized queries* anti-SQL Injection |
-| **Microsoft.Web.WebView2** | `1.0.4258.31` | Pembaca PDF tersemat & renderer halaman Statistik / Knowledge Graph |
-| **Newtonsoft.Json** | `13.0.4` | Serialisasi DTO C# (`PascalCase`) ke JSON JavaScript (`camelCase`) |
-| **Guna.UI2.WinForms** | `2.0.4.8` | Terdaftar di `.csproj` *(UI aktual memakai kontrol GDI+ di `CustomControls.cs`)* |
+| **.NET SDK / Runtime** | `net8.0-windows` | Runtime aplikasi desktop Windows Forms (`Nullable=enable`, `PerMonitorV2` DPI) |
+| **Microsoft.Data.Sqlite** | `10.0.13` | Driver SQLite tertanam + `BackupDatabase` online API |
+| **Dapper** | `2.1.89` | Micro-ORM dengan *parameterized queries* |
+| **Microsoft.Web.WebView2** | `1.0.4258.31` | Pembaca PDF tersemat (`#page=N`) & renderer Statistik / Knowledge Graph |
+| **Newtonsoft.Json** | `13.0.4` | Serialisasi `SecarikDocFormat`, draf editor, & payload grafik |
+| **Guna.UI2.WinForms** | `2.0.4.8` | Terdaftar di `.csproj` *(kontrol UI aktual memakai GDI+ kustom di `CustomControls.cs`)* |
 
 ---
 
-## 7. Struktur Direktori
+## 8. Struktur Direktori
 
 ```text
 SECARIK/
 ├── AppSecarik.sln                      # File solution Visual Studio
 ├── README.md                           # Dokumentasi utama proyek
+├── docs/                               # Spesifikasi produk, desain V3, arsitektur & checklist tugas
+│   ├── PRD.md                          # Kebutuhan produk (PRD 2.1), CR & skenario U-01..U-08
+│   ├── UI_DESIGN.md                    # Pedoman antarmuka, responsivitas & aksesibilitas V3
+│   ├── ARCHITECTURE.md                 # Peta kode, skema v2, migrasi & pemulihan data
+│   ├── ZETTELKASTEN.md                 # Aturan siklus ide, resolusi ID & tabel uji relasi
+│   ├── TASKS.md                        # Daftar periksa implementasi & log bukti pelaksanaan
+│   └── Secarik-Preview-V3.html         # Acuan visual & interaksi V3
 ├── Dokumentasi_PDF/                    # 5 dokumen teknis & akademis per lapisan
-│   ├── 01_Secarik_Bagian1_Design.pdf
-│   ├── 02_Secarik_Bagian2_Frontend.pdf
-│   ├── 03_Secarik_Bagian3_Backend.pdf
-│   ├── 04_Secarik_Bagian4_Logic.pdf
-│   └── 05_Secarik_Bagian5_SQL_dan_Data.pdf
-├── Wireframes/                         # 48 aset rancangan antarmuka (SVG)
-│   ├── Wireframe_*.svg                 # 7 diagram master, user flow, & papan Figma
-│   ├── Screens_Individual/             # 24 layar individual berbasis skenario (S1–S11)
-│   └── Start_To_End_Code_Accurate/     # 17 layar kronologis sesuai kode aktual (01–17)
+├── Wireframes/                         # Aset rancangan antarmuka (SVG)
 └── Secarik/                            # Source code utama (.NET 8 WinForms)
-    ├── Secarik.csproj                  # Konfigurasi proyek & paket NuGet
+    ├── Secarik.csproj
     ├── Program.cs                      # Entry point & inisialisasi DB fail-fast
-    ├── Models.cs                       # Model POCO/DTO, NoteLinkHelper ([[...]]), & AppEvents
-    ├── DatabaseHelper.cs               # DAL SQLite (7 tabel) + Dapper + NoteLinks + RebuildGraph
-    ├── Theme.cs                        # Token warna, font, DPI scaling, pil status, helper grid/tanggal
-    ├── UiIcons.cs                      # Pelukis ikon vektor garis GDI+ & sampul buku deterministik
-    ├── CustomControls.cs               # 9 kontrol UI kustom berbasis GDI+ (termasuk RingProgress)
+    ├── Models.cs                       # Entitas V3, SecarikDocFormat, NoteLinkHelper, AppEvents
+    ├── DatabaseHelper.cs               # Skema v2, migrasi atomik, backup/restore, buku, graf
+    ├── DatabaseHelper.Zettelkasten.cs  # CRUD catatan V3, NoteMentions/Links, draf, proyek, ekspor MD
+    ├── Theme.cs                        # Token warna V3, tipografi editor, DPI scaling
+    ├── UiIcons.cs                      # Ikon vektor garis GDI+ & sampul buku deterministik
+    ├── CustomControls.cs               # Kontrol UI kustom GDI+ (RoundedPanel/Button, RingProgress, dll.)
     ├── WebViewHelper.cs                # Shared CoreWebView2Environment
-    ├── GrafikHtml.cs                   # Generator HTML/SVG/Canvas offline + korelasi graf
-    ├── Form1.cs (+ Designer/resx)      # Jendela utama Single-Header, pencarian global & status bar
-    ├── FormBuku.cs (+ resx)            # Dialog modal Tambah/Ubah Buku (2 kolom responsif)
-    ├── FormDetailBuku.cs               # Dialog modal Detail Buku + layanan aksi BukuActionHelper
-    ├── FormPembaca.cs (+ resx)         # Jendela non-modal pembaca PDF WebView2
-    ├── UC_Dashbord.cs (+ Designer)     # Beranda (Hero bacaan aktif, cincin target, 4 metrik, buku & catatan terbaru)
-    ├── UC_MenuUtama.cs (+ Designer)    # Kontainer kompatibilitas tab legacy
-    ├── UC_Koleksi.cs (+ Designer)      # Katalog buku (mode Grid kartu & Daftar tabel), cari/filter
-    ├── UC_Catatan.cs (+ Designer)      # Catatan 2 kolom, [[...]] links, backlinks, & mode pratinjau
-    ├── UC_Target.cs (+ Designer)       # Target baca tahunan (RingProgress) & reading pace
-    ├── UC_Grafik.cs (+ Designer)       # Host WebView2 Statistik & Knowledge Graph (dengan mode perbesar)
-    ├── UC_Setting.cs (+ Designer)      # Pengaturan kategori, lokasi database & kartu info aplikasi
-    └── UC_About.cs (+ Designer)        # Informasi aplikasi v1.4 & panduan 4 pilar fitur
+    ├── GrafikHtml.cs                   # Statistik CR-022 & Knowledge Graph berarah offline
+    ├── Form1.cs (+ Designer/resx)      # Header 5 menu, drawer Menu & pintasan, shortcut global
+    ├── FormBuku.cs (+ resx)            # Dialog Tambah/Ubah Buku (drag-drop PDF)
+    ├── FormDetailBuku.cs               # Dialog Detail Buku & BukuActionHelper
+    ├── FormZettelkastenDialogs.cs      # PdfPageHelper, Catat Cepat, Catatan Baru, Sumber, Ide Terkait, Proyek
+    ├── FormPembaca.cs (+ resx)         # Pembaca PDF non-modal, bookmark halaman, catat kutipan
+    ├── UC_Dashbord.cs (+ Designer)     # Beranda & Kotak Masuk
+    ├── UC_Catatan.cs (+ Designer)      # Editor Zettelkasten V3, Pratinjau, Fokus, Graf Lokal
+    ├── UC_Koleksi.cs (+ Designer)      # Katalog Secarik Ilmu (Grid & Daftar)
+    ├── UC_Proyek.cs                    # Proyek & kerangka tulisan + Ekspor Markdown
+    ├── UC_Target.cs (+ Designer)       # Target membaca tahunan & reading pace
+    ├── UC_Grafik.cs (+ Designer)       # Host WebView2 Statistik & Knowledge Graph berarah
+    ├── UC_Setting.cs (+ Designer)      # Kategori, lokasi DB, Cadangkan & Pulihkan
+    └── UC_About.cs (+ Designer)        # Informasi aplikasi & panduan fitur
 ```
 
 ---
 
-## 8. Peta Kode Cepat
-
-Seluruh 18 berkas `.cs` utama telah dilengkapi header **Daftar Isi** dan pembatas bagian agar mudah ditelusuri:
+## 9. Peta Kode Cepat
 
 | Ingin Mencari / Mengubah... | Berkas Tujuan |
 | :--- | :--- |
-| Startup aplikasi & penanganan error DB awal | `Secarik/Program.cs` |
-| Struktur tabel SQLite, query CRUD, statistik, & `RebuildGraph` | `Secarik/DatabaseHelper.cs` |
-| Struktur kelas data, parser `[[Judul Catatan]]` (`NoteLinkHelper`), & `AppEvents` | `Secarik/Models.cs` |
-| Palet warna, font, ukuran DPI, pil status, dan gaya `DataGridView` | `Secarik/Theme.cs` |
-| Ikon garis vektor GDI+ & sampul buku tipografi deterministik | `Secarik/UiIcons.cs` |
-| Bentuk tombol, kartu, input, dropdown, atau cincin/progress bar | `Secarik/CustomControls.cs` |
-| Navigasi header tunggal, penjaga perubahan catatan, & status bar bawah | `Secarik/Form1.cs` |
-| Dialog Detail Buku & layanan bersama Baca/Ubah/Hapus | `Secarik/FormDetailBuku.cs` |
-| Form unggah PDF, drag-drop, & validasi metadata buku | `Secarik/FormBuku.cs` |
-| Pembaca PDF WebView2 & fallback aplikasi PDF OS | `Secarik/FormPembaca.cs`, `Secarik/WebViewHelper.cs` |
-| Logika halaman Beranda, Koleksi, Catatan, Target, Pengaturan | `Secarik/UC_Dashbord.cs`, `UC_Koleksi.cs`, `UC_Catatan.cs`, `UC_Target.cs`, `UC_Setting.cs` |
-| Visualisasi grafik batang SVG & fisika Knowledge Graph | `Secarik/UC_Grafik.cs`, `Secarik/GrafikHtml.cs` |
+| Migrasi v1→v2, Backup/Restore SQLite, `DeleteBook` non-cascade, `RebuildGraph` | `Secarik/DatabaseHelper.cs` |
+| `SaveNoteV3`, `QueryNotes`, draf, proyek, unlinked mentions, & ekspor Markdown | `Secarik/DatabaseHelper.Zettelkasten.cs` |
+| Model V3, `SecarikDocFormat` (JSON), & resolusi tautan berbasis ID (`NoteLinkHelper`) | `Secarik/Models.cs` |
+| Header 5 menu, drawer `Menu & pintasan`, & pintasan keyboard global | `Secarik/Form1.cs` |
+| Editor catatan V3, format teks, Pratinjau, Fokus, pemilih `[[`, & Graf Lokal | `Secarik/UC_Catatan.cs` |
+| Dialog Catat Cepat, Sumber/Halaman PDF, Buat Ide Terkait, & Pilih Proyek | `Secarik/FormZettelkastenDialogs.cs` |
+| Halaman Proyek & urutan kerangka independen | `Secarik/UC_Proyek.cs` |
+| Pembaca PDF WebView2, penanda halaman `#page=N`, & catat kutipan | `Secarik/FormPembaca.cs` |
+| Statistik `CR-022` & Knowledge Graph berarah | `Secarik/UC_Grafik.cs`, `Secarik/GrafikHtml.cs` |
 
 ---
 
-## 9. Prasyarat & Cara Menjalankan
+## 10. Prasyarat, Cara Menjalankan & Pengujian Aman
 
 ### Prasyarat
-- **Sistem Operasi**: Windows 10 atau Windows 11
-- **.NET 8.0 SDK** (untuk kompilasi dari source code)
-- **Microsoft Edge WebView2 Runtime** (umumnya sudah terpasang bawaan di Windows 10/11 modern; diperlukan untuk Tab Statistik & Knowledge Graph serta pembaca PDF internal)
-- *(Opsional)* **Visual Studio 2022** dengan workload *.NET desktop development*
+- **Windows 10 / 11**
+- **.NET 8.0 SDK** (atau lebih baru dengan target pack `net8.0-windows`)
+- **Microsoft Edge WebView2 Runtime**
+- *(Opsional)* Visual Studio 2022 dengan workload *.NET desktop development*
 
-### Menjalankan via CLI (.NET CLI)
+### Build & Jalankan via PowerShell
 
 ```powershell
-# 1. Masuk ke folder proyek
-cd "E:\CODINGAN\Kuliah'\SECARIK"
+# Masuk ke root solusi
+Set-Location "E:\CODINGAN\Kuliah'\SECARIK"
 
-# 2. Pulihkan paket NuGet
-dotnet restore Secarik\Secarik.csproj
+# Restore dan build Debug & Release
+dotnet restore .\AppSecarik.sln
+dotnet build .\AppSecarik.sln -c Debug --no-restore
+dotnet build .\AppSecarik.sln -c Release --no-restore
 
-# 3. Kompilasi proyek
-dotnet build Secarik\Secarik.csproj
-
-# 4. Jalankan aplikasi
-dotnet run --project Secarik\Secarik.csproj
+# Jalankan aplikasi pada data utama Anda
+dotnet run --project .\Secarik\Secarik.csproj
 ```
 
-### Menjalankan via Visual Studio
-1. Buka berkas `AppSecarik.sln` menggunakan Visual Studio 2022.
-2. Pastikan proyek startup disetel ke **Secarik**.
-3. Tekan **F5** (Debug) atau **Ctrl + F5** (Start Without Debugging).
+### Menjalankan pada Database Uji Terisolasi (Tanpa Menyentuh Data Pribadi)
+
+```powershell
+Set-Location "E:\CODINGAN\Kuliah'\SECARIK"
+$env:SECARIK_DATA_DIR = Join-Path $env:TEMP "Secarik_Uji_V3"
+New-Item -ItemType Directory -Force -Path $env:SECARIK_DATA_DIR | Out-Null
+dotnet run --project .\Secarik\Secarik.csproj
+```
 
 ---
 
-## 10. Dokumentasi Teknis & Wireframes
+## 11. Dokumentasi Produk & Teknis
 
-Folder proyek dilengkapi dokumentasi mendalam yang dapat dijadikan rujukan belajar maupun laporan akademis:
-
-- **Dokumentasi PDF (`Dokumentasi_PDF/`)**:
-  1. `01_Secarik_Bagian1_Design.pdf` — Sistem visual, kontrol GDI+, layout, dan struktur wireframes.
-  2. `02_Secarik_Bagian2_Frontend.pdf` — Siklus hidup WinForms, `DataGridView` *unbound*, *event handling*, dan integrasi WebView2 hybrid.
-  3. `03_Secarik_Bagian3_Backend.pdf` — Arsitektur 2-tier lokal, POCO/DTO, Observer `AppEvents`, dan DAL Dapper.
-  4. `04_Secarik_Bagian4_Logic.pdf` — Validasi katalog, *state machine* status baca, rumus target/*reading pace*, dan algoritma fisika graf.
-  5. `05_Secarik_Bagian5_SQL_dan_Data.pdf` — Skema 6 tabel SQLite, ERD, query relasional, transaksi ACID, dan evaluasi skema.
-- **Wireframes SVG (`Wireframes/`)**:
-  - 7 diagram master & papan alur pengguna (termasuk papan siap impor ke Figma).
-  - 24 layar skenario individual (`Screens_Individual/`) dan 17 layar kronologis sesuai kode aktual (`Start_To_End_Code_Accurate/`).
+- **Spesifikasi V3 (`docs/`)**:
+  - [docs/PRD.md](docs/PRD.md) — Kebutuhan produk V3, prioritas, CR/FR, dan skenario uji `U-01`–`U-08`.
+  - [docs/UI_DESIGN.md](docs/UI_DESIGN.md) & [docs/Secarik-Preview-V3.html](docs/Secarik-Preview-V3.html) — Pedoman visual, tata letak, dan interaksi.
+  - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — Skema v2, migrasi aman, dan strategi pemulihan.
+  - [docs/ZETTELKASTEN.md](docs/ZETTELKASTEN.md) — Siklus catatan, aturan tautan berbasis ID, dan tabel kebenaran relasi.
+  - [docs/TASKS.md](docs/TASKS.md) — Checklist tahapan kerja & log hasil pengujian aktual.
+- **Dokumentasi PDF (`Dokumentasi_PDF/`)** & **Wireframes SVG (`Wireframes/`)**: Arsip laporan akademis per lapisan dan papan wireframe UI.
 
 ---
 
-## 11. Catatan Teknis & Pengembangan Lanjutan
+## 12. Ringkasan Kinerja (Benchmark Sintetis)
 
-- **Penyimpanan PDF Berbasis Path**: Database menyimpan alamat berkas lokal (`FilePath`), bukan isi biner (BLOB), agar ukuran `perpustakaan.db` tetap kecil. Jika file PDF dipindahkan atau dihapus di Windows Explorer, aplikasi mendeteksinya lewat `File.Exists` dan menyarankan pemilihan ulang file lewat tombol **Ubah**.
-- **Ruang Optimasi Masa Depan**:
-  - Menghapus referensi paket `Guna.UI2.WinForms` dari `Secarik.csproj` karena tidak digunakan oleh UI aktual.
-  - Menambahkan indeks sekunder SQLite (`Notes(EbookId)` dan `Ebooks(StatusBaca)`) serta mekanisme *dirty flag* pada `RebuildGraph()` untuk koleksi berskala ribuan buku.
-  - Menambahkan fitur ekspor/impor cadangan database (`perpustakaan.db`) dan *rename* kategori secara atomik dalam transaksi.
+Diukur pada dataset sintetis terisolasi **1.000 buku + 2.000 catatan + 2.000 tautan berarah** (`3.086` simpul & `4.934` garis graf) di Windows `10.0.26200` (`x64`, 16 core logis, RAM 32 GB, `.NET 8.0.34`, build `Debug`):
+
+| Operasi | Median Waktu |
+| :--- | ---: |
+| Pencarian teks penuh lintas 2.000 catatan (`QueryNotes`) | `19,3 ms` |
+| Pencarian + filter kombinasi (`teks + jenis Ide + #tag`) | `13,2 ms` |
+| Pemuatan data Beranda (`GetRingkasan` + 8 buku + 8 catatan terbaru) | `15,9 ms` |
+| `RebuildGraph` + `GetGraph` global (`3.086` simpul, `4.934` garis) | `109,5 ms` |
+| `GetLocalNoteGraph` (1 catatan + tetangga langsung) | `14,4 ms` |
