@@ -1,6 +1,6 @@
-# Secarik — Perpustakaan Pribadi & Catatan Zettelkasten
+# Secarik — Secarik Ilmu & Catatan Zettelkasten
 
-> Aplikasi desktop Windows (*100% offline*) untuk mengelola perpustakaan e-book PDF pribadi (**Secarik Ilmu**), menulis dan menghubungkan gagasan bergaya **Zettelkasten**, menyusun kerangka proyek tulisan hingga ekspor Markdown, melacak target membaca tahunan, serta menjelajahi statistik pengetahuan dan **Knowledge Graph** berarah secara interaktif.
+> Aplikasi desktop Windows (*100% offline*) untuk mengelola koleksi e-book PDF pribadi (**Secarik Ilmu**), menulis dan menghubungkan gagasan bergaya **Zettelkasten**, menyusun kerangka proyek tulisan hingga ekspor Markdown, melacak target membaca tahunan, serta menjelajahi statistik pengetahuan dan **Knowledge Graph** berarah secara interaktif.
 
 ![Platform](https://img.shields.io/badge/Platform-Windows%2010%2F11-214E3C?style=flat-square)
 ![Framework](https://img.shields.io/badge/.NET-8.0%20WinForms-214E3C?style=flat-square)
@@ -29,7 +29,7 @@
 
 ## 1. Tentang Aplikasi
 
-**Secarik** dirancang untuk mahasiswa, peneliti, dan pembaca aktif yang ingin menyatukan **perpustakaan PDF pribadi** dengan **ruang berpikir Zettelkasten** dalam satu aplikasi desktop lokal tanpa internet, tanpa akun, dan tanpa server eksternal.
+**Secarik** dirancang untuk mahasiswa, peneliti, dan pembaca aktif yang ingin menyatukan **koleksi PDF pribadi (Secarik Ilmu)** dengan **ruang berpikir Zettelkasten** dalam satu aplikasi desktop lokal tanpa internet, tanpa akun, dan tanpa server eksternal.
 
 Pada pembaruan **V3**, Secarik memisahkan kepemilikan antara **buku** dan **catatan**:
 - Anda dapat langsung menangkap ide (`Catatan Cepat` / `Ide permanen`) bahkan ketika koleksi buku masih kosong.
@@ -118,14 +118,14 @@ Pada pembaruan **V3**, Secarik memisahkan kepemilikan antara **buku** dan **cata
 
 ## 4. Tampilan & Sistem Desain
 
-Tema **"Warm Paper & Editorial Library"** didefinisikan terpusat pada `Secarik/Theme.cs`, ikon vektor GDI+ pada `Secarik/UiIcons.cs`, dan CSS lokal pada `Secarik/GrafikHtml.cs`:
+Tema **"Warm Paper & Editorial"** didefinisikan terpusat pada `Secarik/Theme.cs`, ikon vektor GDI+ pada `Secarik/UiIcons.cs`, dan CSS lokal pada `Secarik/GrafikHtml.cs`:
 
 | Token | Warna HEX | Peran Visual |
 | :--- | :--- | :--- |
 | `Canvas` | `#F3F1EB` | Latar halaman utama (kertas hangat lembut) |
 | `Surface` | `#FFFEFA` | Permukaan header, kartu, editor, dialog, dan panel samping |
 | `Border` | `#DFE4D9` | Garis tepi halus `1 px` |
-| `Primary` / `PrimarySoft` | `#214E3C` / `#DFE9DE` | Hijau perpustakaan utama, navigasi aktif, status *Selesai*, simpul Buku |
+| `Primary` / `PrimarySoft` | `#214E3C` / `#DFE9DE` | Hijau hutan utama, navigasi aktif, status *Selesai*, simpul Buku |
 | `Accent` / `AccentSoft` | `#B85D3B` / `#F7EBE2` | Terakota — status *Sedang Dibaca*, catatan *Cepat*, simpul Penulis |
 | `Slate` / `SlateSoft` | `#526B78` / `#E7EDF0` | Biru batu tulis — status *Referensi*, aksen sekunder |
 | `Ink` / `Muted` | `#252C26` / `#68746A` | Teks utama dan teks sekunder |
@@ -153,7 +153,7 @@ flowchart LR
     end
 
     subgraph STORAGE["Penyimpanan Lokal Windows"]
-        SQL["%LocalAppData%/Secarik/perpustakaan.db (+ Backups/)"]
+        SQL["%LocalAppData%/Secarik/ (SQLite DB + Backups/)"]
         CACHE["%LocalAppData%/Secarik/WebView2/"]
         PDF["Berkas PDF Lokal (FilePath, tidak dimodifikasi)"]
     end
@@ -176,9 +176,9 @@ flowchart LR
 
 ## 6. Skema Basis Data (SQLite v2)
 
-Lokasi default database lokal:
+Lokasi default direktori database lokal:
 ```text
-%LocalAppData%\Secarik\perpustakaan.db
+%LocalAppData%\Secarik\
 ```
 *(Dapat diarahkan ke direktori terpisah menggunakan variabel lingkungan `SECARIK_DATA_DIR` untuk kebutuhan pengujian aman.)*
 
